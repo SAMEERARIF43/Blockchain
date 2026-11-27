@@ -1,0 +1,100 @@
+import sqlite3
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+
+from src.api.main import app
+from src.data.ingest import CONTRACT_FIXTURE_CSV, run_ingestion
+from src.data.providers import CSVFallbackProvider
+from src.features.engineering import FEATURE_COLUMNS, build_labeled_dataset, verify_no_feature_leakage
+from src.models.walk_forward import compute_calibration_curve_and_ece, evaluate_classification
+
+
+def test_csv_provider_and_feature_leakage_invariants():
+    provider = CSVFallbackProvider(CONTRACT_FIXTURE_CSV)
+    raw_df, meta = provider.fetch_daily_ohlcv("FFC")
+    assert meta["symbol"] == "FFC"
+    assert len(raw_df) >= 250
+
+    assert verify_no_feature_leakage(raw_df, split_idx=-15) is True
+
+    labeled_df, latest_df = build_labeled_dataset(raw_df)
+    assert len(latest_df) == 1
+    assert set(FEATURE_COLUMNS).issubset(labeled_df.columns)
+    assert (labeled_df["trade_date"] < labeled_df["next_trade_date"]).all()
+    assert set(labeled_df["target_up"].unique()).issubset({0, 1})
+
+
+def test_calibration_and_classification_metrics():
+    y_true = np.array([1, 0, 1, 1, 0, 0, 1, 0], dtype=int)
+    probs = np.array([0.8, 0.2, 0.7, 0.6, 0.3, 0.4, 0.9, 0.1], dtype=float)
+    ece, bins = compute_calibration_curve_and_ece(y_true, probs, n_bins=4)
+    assert 0.0 <= ece <= 1.0
+    assert sum(b["count"] for b in bins) == len(y_true)
+
+    metrics = evaluate_classification(y_true, probs)
+    assert metrics["accuracy"] == 1.0
+    assert metrics["roc_auc"] == 1.0
+    assert metrics["brier_score"] < 0.05
+
+
+def test_offline_ingestion_into_isolated_sqlite(tmp_path: Path):
+    tmp_db = tmp_path / "test_ingest.db"
+    summary = run_ingestion(
+        source="csv",
+        db_path=tmp_db,
+        csv_path=CONTRACT_FIXTURE_CSV,
+        export_fixtures=False,
+    )
+    assert summary["verified_symbols_count"] == 3
+    with sqlite3.connect(tmp_db) as conn:
+        active_syms = conn.execute("SELECT COUNT(*) FROM symbols WHERE is_active = 1").fetchone()[0]
+        ohlcv_rows = conn.execute("SELECT COUNT(*) FROM daily_ohlcv").fetchone()[0]
+    assert active_syms == 3
+    assert ohlcv_rows >= 750
+
+
+def test_api_contracts_against_active_run():
+    db_path = Path("data/psx_signal_lab.db")
+    if not db_path.exists():
+        pytest.skip("Local SQLite DB not generated yet")
+
+    client = TestClient(app)
+
+    r_health = client.get("/health")
+    assert r_health.status_code == 200
+    assert r_health.json() == {"status": "ok"}
+
+    r_syms = client.get("/api/v1/symbols")
+    assert r_syms.status_code == 200
+    body_syms = r_syms.json()
+    assert body_syms["count"] == 15
+
+    r_metrics = client.get("/api/v1/metrics")
+    assert r_metrics.status_code == 200
+    metrics_body = r_metrics.json()
+    assert metrics_body["thresholds"] == {"likely_up": 0.55, "likely_down": 0.45}
+    assert metrics_body["metrics"]["n_oos_total"] > 5000
+
+    # Deduplication + case normalization
+    r_sig = client.post("/api/v1/signals", json={"symbols": ["ffc", "FFC", "sys"]})
+    assert r_sig.status_code == 200
+    sig_body = r_sig.json()
+    assert [s["symbol"] for s in sig_body["signals"]] == ["FFC", "SYS"]
+    for item in sig_body["signals"]:
+        assert item["direction"] in {"likely_up", "likely_down", "no_clear_direction"}
+        assert 0.0 <= item["probability_up"] <= 1.0
+
+    # Unknown symbol rejected
+    r_bad = client.post("/api/v1/signals", json={"symbols": ["UNKNOWN_TICKER"]})
+    assert r_bad.status_code == 400
+
+    # History endpoint separates pending vs resolved
+    r_hist = client.get("/api/v1/signals/FFC/history?limit=10")
+    assert r_hist.status_code == 200
+    hist_body = r_hist.json()
+    assert len(hist_body["pending_signals"]) == 1
+    assert len(hist_body["resolved_signals"]) == 9
