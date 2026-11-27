@@ -102,3 +102,20 @@ def test_api_contracts_against_active_run():
     hist_body = r_hist.json()
     assert len(hist_body["pending_signals"]) == 1
     assert len(hist_body["resolved_signals"]) == 9
+
+def test_market_relative_features_and_multi_horizon_leakage():
+    from src.features.engineering import MARKET_FEATURE_COLUMNS, build_market_context
+
+    df = pd.read_csv(CONTRACT_FIXTURE_CSV)
+    mkt = build_market_context(df)
+    assert {"trade_date", "mkt_ret_1d", "mkt_ret_5d", "mkt_ret_20d", "mkt_breadth_up"}.issubset(mkt.columns)
+
+    sym = df["symbol"].unique()[0]
+    sym_df = df.loc[df["symbol"] == sym, ["trade_date", "open", "high", "low", "close", "volume"]].reset_index(drop=True)
+
+    assert verify_no_feature_leakage(sym_df, split_idx=-15, market_df=mkt) is True
+
+    labeled_5d, latest_5d = build_labeled_dataset(sym_df, horizon=5, market_df=mkt)
+    assert len(latest_5d) == 1
+    assert set(MARKET_FEATURE_COLUMNS).issubset(labeled_5d.columns)
+    assert (labeled_5d["trade_date"] < labeled_5d["next_trade_date"]).all()
