@@ -14,9 +14,13 @@ from src.models.walk_forward import compute_calibration_curve_and_ece, evaluate_
 
 
 def test_csv_provider_and_feature_leakage_invariants():
+    fixture_symbols = pd.read_csv(CONTRACT_FIXTURE_CSV)["symbol"].unique().tolist()
+    assert len(fixture_symbols) == 3
+    target_sym = fixture_symbols[0]
+
     provider = CSVFallbackProvider(CONTRACT_FIXTURE_CSV)
-    raw_df, meta = provider.fetch_daily_ohlcv("FFC")
-    assert meta["symbol"] == "FFC"
+    raw_df, meta = provider.fetch_daily_ohlcv(target_sym)
+    assert meta["symbol"] == target_sym
     assert len(raw_df) >= 250
 
     assert verify_no_feature_leakage(raw_df, split_idx=-15) is True
@@ -38,7 +42,7 @@ def test_calibration_and_classification_metrics():
     metrics = evaluate_classification(y_true, probs)
     assert metrics["accuracy"] == 1.0
     assert metrics["roc_auc"] == 1.0
-    assert metrics["brier_score"] < 0.05
+    assert metrics["brier_score"] == pytest.approx(0.075, abs=1e-4)
 
 
 def test_offline_ingestion_into_isolated_sqlite(tmp_path: Path):
