@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,7 +13,12 @@ import pandas as pd
 
 from src.backtest.engine import run_cost_aware_backtest
 from src.db.database import DEFAULT_DB_PATH, get_connection, init_db
-from src.features.engineering import FEATURE_COLUMNS, build_labeled_dataset, verify_no_feature_leakage
+from src.features.engineering import (
+    FEATURE_COLUMNS,
+    build_labeled_dataset,
+    build_market_context,
+    verify_no_feature_leakage,
+)
 from src.models.walk_forward import WalkForwardConfig, compute_calibration_curve_and_ece, run_walk_forward_for_symbol
 
 ARTIFACTS_PATH = Path("data/processed/ml_artifacts.json")
@@ -41,16 +47,16 @@ def load_verified_symbols(db_path: Path = DEFAULT_DB_PATH) -> list[dict[str, Any
     return [dict(r) for r in rows]
 
 
-def load_symbol_ohlcv(symbol: str, db_path: Path = DEFAULT_DB_PATH) -> pd.DataFrame:
+def load_universe_ohlcv(db_path: Path = DEFAULT_DB_PATH) -> pd.DataFrame:
     with get_connection(db_path) as conn:
         rows = conn.execute(
             """
-            SELECT trade_date, open, high, low, close, volume
-            FROM daily_ohlcv
-            WHERE symbol = ?
-            ORDER BY trade_date ASC
-            """,
-            (symbol,),
+            SELECT o.symbol, o.trade_date, o.open, o.high, o.low, o.close, o.volume
+            FROM daily_ohlcv o
+            JOIN symbols s ON s.symbol = o.symbol
+            WHERE s.is_active = 1
+            ORDER BY o.symbol ASC, o.trade_date ASC
+            """
         ).fetchall()
     return pd.DataFrame([dict(r) for r in rows])
 
@@ -59,6 +65,7 @@ def _persist_run_to_sqlite(
     db_path: Path,
     run_id: str,
     generated_at: str,
+    horizon: int,
     results_by_symbol: dict[str, Any],
     oof_selected_by_symbol: dict[str, list[dict[str, Any]]],
     date_bounds: dict[str, str],
@@ -126,7 +133,7 @@ def _persist_run_to_sqlite(
                     sym,
                     str(r["trade_date"]),
                     str(r["next_trade_date"]),
-                    1,
+                    horizon,
                     run_id,
                     f"fold_{int(r['fold']):02d}",
                     round(prob, 6),
@@ -140,7 +147,6 @@ def _persist_run_to_sqlite(
                 )
             )
 
-        # Latest unresolved forecast for next trading session
         lf = results_by_symbol[sym]["latest_forecast"]
         latest_prob = float(lf["prob_up"])
         signal_records.append(
@@ -148,7 +154,7 @@ def _persist_run_to_sqlite(
                 sym,
                 str(lf["as_of_date"]),
                 None,
-                1,
+                horizon,
                 run_id,
                 "live_latest",
                 round(latest_prob, 6),
@@ -176,7 +182,7 @@ def _persist_run_to_sqlite(
             (
                 run_id,
                 generated_at,
-                1,
+                horizon,
                 date_bounds["train_start"],
                 date_bounds["train_end"],
                 date_bounds["cal_start"],
@@ -206,11 +212,17 @@ def _persist_run_to_sqlite(
 
 def run_all_symbols(
     db_path: Path = DEFAULT_DB_PATH,
+    horizon: int = 1,
     prob_threshold: float = 0.52,
     cost_bps_per_side: float = 15.0,
+    persist_db: bool = True,
+    artifacts_path: Path = ARTIFACTS_PATH,
 ) -> dict[str, Any]:
     symbols = load_verified_symbols(db_path)
-    run_id = datetime.now(timezone.utc).strftime("wf_%Y%m%dT%H%M%SZ")
+    universe_df = load_universe_ohlcv(db_path)
+    market_df = build_market_context(universe_df)
+
+    run_id = datetime.now(timezone.utc).strftime(f"wf_h{horizon}_%Y%m%dT%H%M%SZ")
     generated_at = datetime.now(timezone.utc).isoformat()
 
     results_by_symbol: dict[str, Any] = {}
@@ -227,18 +239,18 @@ def run_all_symbols(
     as_of_dates: list[str] = []
     total_cal_samples = 0
 
-    cfg = WalkForwardConfig()
+    cfg = WalkForwardConfig(purge_gap=horizon)
 
     for sym_info in symbols:
         sym = sym_info["symbol"]
-        ohlcv = load_symbol_ohlcv(sym, db_path)
+        ohlcv = universe_df.loc[universe_df["symbol"] == sym, ["trade_date", "open", "high", "low", "close", "volume"]].reset_index(drop=True)
 
-        leakage_ok = verify_no_feature_leakage(ohlcv)
+        leakage_ok = verify_no_feature_leakage(ohlcv, market_df=market_df)
         if not leakage_ok:
             leakage_passed_all = False
             raise RuntimeError(f"Feature leakage detected for {sym}!")
 
-        labeled_df, latest_df = build_labeled_dataset(ohlcv)
+        labeled_df, latest_df = build_labeled_dataset(ohlcv, horizon=horizon, market_df=market_df)
         wf = run_walk_forward_for_symbol(sym, labeled_df, latest_df, cfg=cfg)
 
         n = len(labeled_df)
@@ -268,6 +280,7 @@ def run_all_symbols(
             "symbol": sym,
             "company_name": sym_info["company_name"],
             "sector": sym_info["sector"],
+            "horizon": horizon,
             "leakage_check_passed": leakage_ok,
             "n_folds": wf["n_folds"],
             "labeled_rows": wf["labeled_rows"],
@@ -312,18 +325,22 @@ def run_all_symbols(
         "data_as_of": max(as_of_dates),
     }
 
-    _persist_run_to_sqlite(
-        db_path=db_path,
-        run_id=run_id,
-        generated_at=generated_at,
-        results_by_symbol=results_by_symbol,
-        oof_selected_by_symbol=oof_selected_by_symbol,
-        date_bounds=date_bounds,
-    )
+    if persist_db:
+        _persist_run_to_sqlite(
+            db_path=db_path,
+            run_id=run_id,
+            generated_at=generated_at,
+            horizon=horizon,
+            results_by_symbol=results_by_symbol,
+            oof_selected_by_symbol=oof_selected_by_symbol,
+            date_bounds=date_bounds,
+        )
 
     payload = {
         "run_id": run_id,
         "generated_at": generated_at,
+        "horizon": horizon,
+        "feature_count": len(FEATURE_COLUMNS),
         "leakage_check_passed_all": leakage_passed_all,
         "walk_forward_config": {
             "min_train_rows": cfg.min_train_rows,
@@ -340,14 +357,28 @@ def run_all_symbols(
         "symbols": results_by_symbol,
     }
 
-    ARTIFACTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    ARTIFACTS_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    artifacts_path.parent.mkdir(parents=True, exist_ok=True)
+    artifacts_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload
 
 
 if __name__ == "__main__":
-    out = run_all_symbols()
-    print(f"Run ID: {out['run_id']} | Leakage check passed: {out['leakage_check_passed_all']}")
+    parser = argparse.ArgumentParser(description="Walk-forward training for PSX Signal Lab.")
+    parser.add_argument("--horizon", type=int, default=1, help="Forward return horizon in trading days (default: 1)")
+    parser.add_argument("--no-db", action="store_true", help="Skip updating SQLite active model run")
+    parser.add_argument("--artifacts-path", default=str(ARTIFACTS_PATH))
+    args = parser.parse_args()
+
+    out = run_all_symbols(
+        horizon=args.horizon,
+        persist_db=not args.no_db,
+        artifacts_path=Path(args.artifacts_path),
+    )
+    mean_auc = float(np.mean([r["auc"] for r in out["summary"]]))
+    mean_acc = float(np.mean([r["acc"] for r in out["summary"]]))
+    mean_brier = float(np.mean([r["brier"] for r in out["summary"]]))
+    print(f"Run ID: {out['run_id']} | Horizon: {out['horizon']}d | Features: {out['feature_count']} | Leakage OK: {out['leakage_check_passed_all']}")
+    print(f"Universe Mean -> ACC={mean_acc:.3f} | AUC={mean_auc:.3f} | BRIER={mean_brier:.3f}")
     print(f"{'SYM':<6} {'MODEL':<14} {'OOS':>4} {'ACC':>6} {'AUC':>6} {'BRIER':>6} {'ECE':>6} {'NET%':>7} {'B&H%':>7} {'SHARPE':>7} {'NEXT_P':>7} {'SIG':<8}")
     print("-" * 96)
     for r in out["summary"]:
@@ -357,4 +388,3 @@ if __name__ == "__main__":
             f"{r['strat_ret']*100:>6.1f}% {r['bh_ret']*100:>6.1f}% {r['sharpe']:>7.2f} "
             f"{r['next_prob']:>7.3f} {r['signal']:<8}"
         )
-    print(f"\nSaved artifacts to: {ARTIFACTS_PATH} and persisted active run to SQLite.")
