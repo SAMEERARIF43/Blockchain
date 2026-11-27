@@ -8,18 +8,18 @@
 
 ## B1. Setup
 
-- [ ] Next.js + Tailwind project created in `apps/web`
-- [ ] FastAPI project created in `apps/api`
-- [ ] Required packages installed: Lightweight Charts, Recharts, FastAPI, uvicorn, pydantic
-- [ ] Git branch created for frontend/API work
-- [ ] Environment variables defined in `.env.example` (API base URL, watchlist defaults)
-- [ ] Local script created to start both dev servers together
-- [ ] `.gitignore` excludes `node_modules`, `.next`, `__pycache__`, `*.pyc`
+- [x] Next.js + Tailwind project created in `apps/web`
+- [x] FastAPI project created in `apps/api`
+- [x] Required packages installed: Lightweight Charts, Recharts, FastAPI, uvicorn, pydantic
+- [x] Git branch created for frontend/API work
+- [x] Environment variables defined in `.env.example` (API base URL, watchlist defaults)
+- [ ] Local script created to start both dev servers together (partial: Makefile created; both servers verified individually but `make dev` not yet run end-to-end)
+- [x] `.gitignore` excludes `node_modules`, `.next`, `__pycache__`, `*.pyc`
 
 ## B2. Backend API contract
 
 - [ ] OpenAPI draft shared with Dev A before implementation
-- [ ] `GET /api/v1/health` implemented
+- [x] `GET /api/v1/health` implemented
 - [ ] `GET /api/v1/stocks` implemented with metadata fields
 - [ ] `GET /api/v1/stocks/{symbol}/prices` implemented with `range`, `include_ma`, `include_signals`
 - [ ] `POST /api/v1/signals/query` implemented
