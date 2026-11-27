@@ -2,7 +2,14 @@
    Dev B owns this. Called by hooks/components throughout the app.
 */
 
-import type { ApiError, StocksResponse } from "@/types/api"
+import type {
+  ApiError,
+  Candle,
+  PriceResponse,
+  ReliabilityResponse,
+  SignalsQueryResponse,
+  StocksResponse,
+} from "@/types/api"
 
 const API_BASE_URL =
   typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_BASE_URL
@@ -34,4 +41,64 @@ export async function fetchStocks(): Promise<StocksResponse> {
 export async function healthCheck(): Promise<{ status: string }> {
   const res = await fetch(`${API_BASE_URL}/api/v1/health`, { cache: "no-store" })
   return handleResponse<{ status: string }>(res)
+}
+
+export async function fetchPrices({
+  symbol,
+  range = "3M",
+  includeMa = true,
+  includeSignals = false,
+}: {
+  symbol: string
+  range?: "1M" | "3M" | "6M" | "1Y"
+  includeMa?: boolean
+  includeSignals?: boolean
+}): Promise<PriceResponse> {
+  const params = new URLSearchParams({
+    range,
+    include_ma: String(includeMa),
+    include_signals: String(includeSignals),
+  })
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/stocks/${encodeURIComponent(symbol)}/prices?${params}`,
+    { cache: "no-store" },
+  )
+  return handleResponse<PriceResponse>(res)
+}
+
+export async function fetchSignals(symbols: string[]): Promise<SignalsQueryResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/signals/query`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ symbols, horizon: "1d" }),
+    cache: "no-store",
+  })
+  return handleResponse<SignalsQueryResponse>(res)
+}
+
+export async function fetchSignalHistory(symbol: string): Promise<{
+  symbol: string
+  horizon: string
+  signals: {
+    signal_date: string
+    direction: string
+    probability_up: number
+    outcome: string
+    fold_id: string
+    train_cutoff: string
+  }[]
+}> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/signals/${encodeURIComponent(symbol)}/history?horizon=1d`,
+    { cache: "no-store" },
+  )
+  return handleResponse(res)
+}
+
+export async function fetchReliability(symbol: string): Promise<ReliabilityResponse> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/signals/${encodeURIComponent(symbol)}/reliability?horizon=1d`,
+    { cache: "no-store" },
+  )
+  return handleResponse<ReliabilityResponse>(res)
 }
