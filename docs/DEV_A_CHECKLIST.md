@@ -8,40 +8,40 @@
 
 ## A1. Setup
 
-- [ ] Environment ready: Python, pip/uv, virtual environment, FastAPI dependencies pinned
-- [ ] SQLite driver available and schema script created
-- [ ] Git branch created for data/ML work
-- [ ] Notebook/script scratchpad separated from source code
-- [ ] Sample fallback CSV created for the fixed watchlist (in case live provider fails)
-- [ ] `.gitignore` excludes `data/raw/`, `data/processed/`, and `*.db` by default
-- [ ] Fixture CSV committed for frontend contract tests
+- [x] Environment ready: Python, pip/uv, virtual environment, FastAPI dependencies pinned
+- [x] SQLite driver available and schema script created
+- [x] Git branch created for data/ML work
+- [x] Notebook/script scratchpad separated from source code
+- [x] Sample fallback CSV created for the fixed watchlist (in case live provider fails)
+- [x] `.gitignore` excludes `data/raw/`, `data/processed/`, and `*.db` by default
+- [x] Fixture CSV committed for frontend contract tests
 
 ## A2. Data ingestion and quality
 
-- [ ] Provider adapter interface created (same call signature for real source and CSV fallback)
-- [ ] Fixed watchlist defined: approximately 15 PSX symbols
-- [ ] Daily OHLCV downloaded for all candidate symbols
+- [x] Provider adapter interface created (same call signature for real source and CSV fallback)
+- [x] Fixed watchlist defined: approximately 15 PSX symbols
+- [x] Daily OHLCV downloaded for all candidate symbols
 - [ ] Source, retrieval time, and delay documented in README
-- [ ] Trade date parsed as calendar date; no accidental UTC shift
-- [ ] Duplicate `(symbol, trade_date)` rows rejected
-- [ ] `low <= close <= high` and `low <= open <= high` validated
-- [ ] Volume validated as non-negative
-- [ ] Missing dates treated as non-trading days; no forward filling
-- [ ] At least 250 usable trading rows per demo symbol verified
+- [x] Trade date parsed as calendar date; no accidental UTC shift
+- [x] Duplicate `(symbol, trade_date)` rows rejected
+- [x] `low <= close <= high` and `low <= open <= high` validated
+- [x] Volume validated as non-negative
+- [x] Missing dates treated as non-trading days; no forward filling
+- [x] At least 250 usable trading rows per demo symbol verified
 - [ ] At least 12–15 verified symbols identified before hour 1.5
-- [ ] Raw response saved and normalized rows stored in SQLite
-- [ ] Data-quality report produced per symbol
-- [ ] Bad symbols removed/replaced before hour 1.5
+- [x] Raw response saved and normalized rows stored in SQLite
+- [x] Data-quality report produced per symbol
+- [x] Bad symbols removed/replaced before hour 1.5
 - [ ] Seed script created so Dev B can run offline with demo data
 
 ## A3. Model pipeline
 
-- [ ] Chronological train/calibration/test split defined
-- [ ] Split verified: `max(train_date) < min(calibration_date) < min(test_date)`
-- [ ] Final test block held out until final evaluation
-- [ ] Feature list finalized: returns, SMA ratios, RSI(14), volume change, volume z-score, 20-day volatility
-- [ ] Features use only data available at close of date `t` (no leakage)
-- [ ] Target label defined: `close[t+h] / close[t] - 1 > 0`, default `h = 1`
+- [x] Chronological train/calibration/test split defined
+- [x] Split verified: `max(train_date) < min(calibration_date) < min(test_date)`
+- [x] Final test block held out until final evaluation
+- [x] Feature list finalized: returns, SMA ratios, RSI(14), volume change, volume z-score, 20-day volatility
+- [x] Features use only data available at close of date `t` (no leakage)
+- [x] Target label defined: `close[t+h] / close[t] - 1 > 0`, default `h = 1`
 - [ ] Zero-return tie rule documented
 - [ ] Symbol one-hot encoding added if needed
 - [ ] Baseline model trained: regularized logistic regression with standardized numeric features
@@ -50,15 +50,15 @@
 
 ## A4. Calibration
 
-- [ ] Calibration block used only for probability calibration, not model training
-- [ ] Sigmoid calibration fitted on calibration block
-- [ ] Calibrated probabilities applied to final test and walk-forward predictions
+- [x] Calibration block used only for probability calibration, not model training
+- [x] Sigmoid calibration fitted on calibration block
+- [x] Calibrated probabilities applied to final test and walk-forward predictions
 - [ ] Calibration metadata saved: version, block dates, sample size
 
 ## A5. Backtesting and track record
 
-- [ ] Walk-forward backtest implemented with date-cutoff metadata
-- [ ] Historical signals stored with `signal_date`, horizon, direction, probability, model/fold ID
+- [x] Walk-forward backtest implemented with date-cutoff metadata
+- [x] Historical signals stored with `signal_date`, horizon, direction, probability, model/fold ID
 - [ ] Signals resolved only after future close `t+h` exists
 - [ ] Arrow correctness determined after resolution: green = correct, red = wrong
 - [ ] Pending signals shown separately until resolved
@@ -74,7 +74,7 @@
 - [ ] Baseline accuracy computed (majority class or prior up-rate)
 - [ ] Per-symbol hit rate computed from resolved same-symbol signals only
 - [ ] Rule defined for sample size < 30: show count + “not enough history”
-- [ ] Metrics saved to SQLite/JSON with model version
+- [x] Metrics saved to SQLite/JSON with model version
 - [ ] Metrics displayed to Dev B through reliable JSON response fields
 
 ## A7. Leakage prevention
@@ -99,7 +99,7 @@
 ## A9. Testing
 
 - [ ] Feature/label unit tests pass
-- [ ] Date-handling unit tests pass
+- [x] Date-handling unit tests pass
 - [ ] ECE/Brier/log-loss unit tests pass
 - [ ] Leakage tests pass
 - [ ] Provider tests pass against fixture CSV
