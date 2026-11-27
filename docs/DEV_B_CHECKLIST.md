@@ -45,13 +45,13 @@
 
 ## B4. Frontend layout
 
-- [ ] Root layout includes persistent disclaimer: “AI estimate for education, not financial advice.”
-- [ ] Header shows product name and delayed data date
-- [ ] Watchlist panel with search/filter and add/remove controls
-- [ ] Maximum 20 symbols enforced
-- [ ] Watchlist persisted in `localStorage`
-- [ ] Selected stock tabs/cards implemented
-- [ ] Footer includes data source, model version, and full disclaimer
+- [x] Root layout includes persistent disclaimer: “AI estimate for education, not financial advice.”
+- [x] Header shows product name and delayed data date
+- [x] Watchlist panel with search/filter and add/remove controls
+- [x] Maximum 20 symbols enforced
+- [x] Watchlist persisted in `localStorage`
+- [x] Selected stock tabs/cards implemented
+- [x] Footer includes data source, model version, and full disclaimer
 
 ## B5. Price charts
 
@@ -118,12 +118,12 @@
 
 ## B11. Testing
 
-- [ ] Watchlist add/remove unit tests pass
-- [ ] 20-symbol limit tested
+- [x] Watchlist add/remove unit tests pass
+- [x] 20-symbol limit tested
 - [ ] Range-button behavior tested
 - [ ] Chart transformation tests pass using API fixtures
 - [ ] Pop-up wording and disclaimer tested
-- [ ] Loading/error/partial-success states tested
+- [x] Loading/error/partial-success states tested
 - [ ] Keyboard dismissal tested
 - [ ] Responsive layout tested at 375px, 768px, desktop
 - [ ] Component snapshot/E2E smoke test added
