@@ -1,0 +1,842 @@
+{
+  "data_as_of": "2026-01-28",
+  "model_version": "psx-logreg-1d-20260128",
+  "current_signals": [
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-28",
+      "direction": "UP",
+      "probability_up": 0.5151,
+      "model_version": "psx-logreg-1d-20260128",
+      "status": "new"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2026-01-28",
+      "direction": "UP",
+      "probability_up": 0.5038,
+      "model_version": "psx-logreg-1d-20260128",
+      "status": "new"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-28",
+      "direction": "DOWN",
+      "probability_up": 0.5987,
+      "model_version": "psx-logreg-1d-20260128",
+      "status": "new"
+    }
+  ],
+  "historical_signals": [
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-07",
+      "direction": "DOWN",
+      "probability_up": 0.7303,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251107",
+      "train_cutoff": "2025-11-07"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-10",
+      "direction": "DOWN",
+      "probability_up": 0.6859,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251110",
+      "train_cutoff": "2025-11-10"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-11",
+      "direction": "DOWN",
+      "probability_up": 0.4019,
+      "outcome": "pending",
+      "fold_id": "fold_OGDC_20251111",
+      "train_cutoff": "2025-11-11"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-12",
+      "direction": "DOWN",
+      "probability_up": 0.4998,
+      "outcome": "pending",
+      "fold_id": "fold_OGDC_20251112",
+      "train_cutoff": "2025-11-12"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-13",
+      "direction": "UP",
+      "probability_up": 0.7191,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251113",
+      "train_cutoff": "2025-11-13"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-14",
+      "direction": "UP",
+      "probability_up": 0.5542,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251114",
+      "train_cutoff": "2025-11-14"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-20",
+      "direction": "DOWN",
+      "probability_up": 0.4456,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251120",
+      "train_cutoff": "2025-11-20"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-25",
+      "direction": "DOWN",
+      "probability_up": 0.5847,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251125",
+      "train_cutoff": "2025-11-25"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-11-28",
+      "direction": "DOWN",
+      "probability_up": 0.5317,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20251128",
+      "train_cutoff": "2025-11-28"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-02",
+      "direction": "UP",
+      "probability_up": 0.7761,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251202",
+      "train_cutoff": "2025-12-02"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-04",
+      "direction": "DOWN",
+      "probability_up": 0.8041,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20251204",
+      "train_cutoff": "2025-12-04"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-05",
+      "direction": "UP",
+      "probability_up": 0.6768,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20251205",
+      "train_cutoff": "2025-12-05"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-08",
+      "direction": "DOWN",
+      "probability_up": 0.8828,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20251208",
+      "train_cutoff": "2025-12-08"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-10",
+      "direction": "UP",
+      "probability_up": 0.6381,
+      "outcome": "pending",
+      "fold_id": "fold_OGDC_20251210",
+      "train_cutoff": "2025-12-10"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-15",
+      "direction": "UP",
+      "probability_up": 0.6511,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20251215",
+      "train_cutoff": "2025-12-15"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-16",
+      "direction": "UP",
+      "probability_up": 0.4601,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251216",
+      "train_cutoff": "2025-12-16"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-18",
+      "direction": "UP",
+      "probability_up": 0.8861,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251218",
+      "train_cutoff": "2025-12-18"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-19",
+      "direction": "DOWN",
+      "probability_up": 0.4392,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251219",
+      "train_cutoff": "2025-12-19"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-22",
+      "direction": "UP",
+      "probability_up": 0.8171,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20251222",
+      "train_cutoff": "2025-12-22"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-24",
+      "direction": "UP",
+      "probability_up": 0.4435,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20251224",
+      "train_cutoff": "2025-12-24"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2025-12-25",
+      "direction": "DOWN",
+      "probability_up": 0.6598,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20251225",
+      "train_cutoff": "2025-12-25"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-01",
+      "direction": "DOWN",
+      "probability_up": 0.4563,
+      "outcome": "pending",
+      "fold_id": "fold_OGDC_20260101",
+      "train_cutoff": "2026-01-01"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-05",
+      "direction": "UP",
+      "probability_up": 0.8625,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20260105",
+      "train_cutoff": "2026-01-05"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-07",
+      "direction": "DOWN",
+      "probability_up": 0.8337,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20260107",
+      "train_cutoff": "2026-01-07"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-08",
+      "direction": "DOWN",
+      "probability_up": 0.5915,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20260108",
+      "train_cutoff": "2026-01-08"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-09",
+      "direction": "UP",
+      "probability_up": 0.4861,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20260109",
+      "train_cutoff": "2026-01-09"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-12",
+      "direction": "DOWN",
+      "probability_up": 0.4194,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20260112",
+      "train_cutoff": "2026-01-12"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-15",
+      "direction": "UP",
+      "probability_up": 0.4246,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20260115",
+      "train_cutoff": "2026-01-15"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-16",
+      "direction": "DOWN",
+      "probability_up": 0.4101,
+      "outcome": "correct",
+      "fold_id": "fold_OGDC_20260116",
+      "train_cutoff": "2026-01-16"
+    },
+    {
+      "symbol": "OGDC",
+      "signal_date": "2026-01-21",
+      "direction": "DOWN",
+      "probability_up": 0.8214,
+      "outcome": "incorrect",
+      "fold_id": "fold_OGDC_20260121",
+      "train_cutoff": "2026-01-21"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-11-06",
+      "direction": "UP",
+      "probability_up": 0.4964,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251106",
+      "train_cutoff": "2025-11-06"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-11-11",
+      "direction": "UP",
+      "probability_up": 0.4165,
+      "outcome": "pending",
+      "fold_id": "fold_HBL_20251111",
+      "train_cutoff": "2025-11-11"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-11-12",
+      "direction": "DOWN",
+      "probability_up": 0.7523,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251112",
+      "train_cutoff": "2025-11-12"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-11-13",
+      "direction": "DOWN",
+      "probability_up": 0.7177,
+      "outcome": "pending",
+      "fold_id": "fold_HBL_20251113",
+      "train_cutoff": "2025-11-13"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-11-20",
+      "direction": "UP",
+      "probability_up": 0.521,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251120",
+      "train_cutoff": "2025-11-20"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-11-24",
+      "direction": "DOWN",
+      "probability_up": 0.6934,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251124",
+      "train_cutoff": "2025-11-24"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-11-25",
+      "direction": "DOWN",
+      "probability_up": 0.7745,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251125",
+      "train_cutoff": "2025-11-25"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-11-28",
+      "direction": "DOWN",
+      "probability_up": 0.4248,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251128",
+      "train_cutoff": "2025-11-28"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-01",
+      "direction": "UP",
+      "probability_up": 0.8286,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251201",
+      "train_cutoff": "2025-12-01"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-02",
+      "direction": "DOWN",
+      "probability_up": 0.7258,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251202",
+      "train_cutoff": "2025-12-02"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-03",
+      "direction": "UP",
+      "probability_up": 0.637,
+      "outcome": "pending",
+      "fold_id": "fold_HBL_20251203",
+      "train_cutoff": "2025-12-03"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-04",
+      "direction": "UP",
+      "probability_up": 0.7006,
+      "outcome": "pending",
+      "fold_id": "fold_HBL_20251204",
+      "train_cutoff": "2025-12-04"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-09",
+      "direction": "DOWN",
+      "probability_up": 0.7042,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251209",
+      "train_cutoff": "2025-12-09"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-10",
+      "direction": "DOWN",
+      "probability_up": 0.6119,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251210",
+      "train_cutoff": "2025-12-10"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-11",
+      "direction": "DOWN",
+      "probability_up": 0.5091,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251211",
+      "train_cutoff": "2025-12-11"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-12",
+      "direction": "DOWN",
+      "probability_up": 0.6922,
+      "outcome": "pending",
+      "fold_id": "fold_HBL_20251212",
+      "train_cutoff": "2025-12-12"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-15",
+      "direction": "DOWN",
+      "probability_up": 0.6807,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251215",
+      "train_cutoff": "2025-12-15"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-16",
+      "direction": "UP",
+      "probability_up": 0.6409,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251216",
+      "train_cutoff": "2025-12-16"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-19",
+      "direction": "DOWN",
+      "probability_up": 0.8307,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251219",
+      "train_cutoff": "2025-12-19"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-22",
+      "direction": "DOWN",
+      "probability_up": 0.4942,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251222",
+      "train_cutoff": "2025-12-22"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-23",
+      "direction": "UP",
+      "probability_up": 0.8027,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251223",
+      "train_cutoff": "2025-12-23"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-24",
+      "direction": "DOWN",
+      "probability_up": 0.7404,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251224",
+      "train_cutoff": "2025-12-24"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-26",
+      "direction": "DOWN",
+      "probability_up": 0.5297,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20251226",
+      "train_cutoff": "2025-12-26"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2025-12-30",
+      "direction": "UP",
+      "probability_up": 0.6915,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20251230",
+      "train_cutoff": "2025-12-30"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2026-01-02",
+      "direction": "DOWN",
+      "probability_up": 0.7633,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20260102",
+      "train_cutoff": "2026-01-02"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2026-01-09",
+      "direction": "DOWN",
+      "probability_up": 0.8533,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20260109",
+      "train_cutoff": "2026-01-09"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2026-01-12",
+      "direction": "UP",
+      "probability_up": 0.8203,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20260112",
+      "train_cutoff": "2026-01-12"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2026-01-13",
+      "direction": "UP",
+      "probability_up": 0.6354,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20260113",
+      "train_cutoff": "2026-01-13"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2026-01-14",
+      "direction": "UP",
+      "probability_up": 0.8735,
+      "outcome": "incorrect",
+      "fold_id": "fold_HBL_20260114",
+      "train_cutoff": "2026-01-14"
+    },
+    {
+      "symbol": "HBL",
+      "signal_date": "2026-01-20",
+      "direction": "UP",
+      "probability_up": 0.5776,
+      "outcome": "correct",
+      "fold_id": "fold_HBL_20260120",
+      "train_cutoff": "2026-01-20"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-11",
+      "direction": "UP",
+      "probability_up": 0.7895,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20251111",
+      "train_cutoff": "2025-11-11"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-12",
+      "direction": "UP",
+      "probability_up": 0.5567,
+      "outcome": "pending",
+      "fold_id": "fold_LUCK_20251112",
+      "train_cutoff": "2025-11-12"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-17",
+      "direction": "DOWN",
+      "probability_up": 0.5368,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251117",
+      "train_cutoff": "2025-11-17"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-18",
+      "direction": "UP",
+      "probability_up": 0.6448,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251118",
+      "train_cutoff": "2025-11-18"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-19",
+      "direction": "DOWN",
+      "probability_up": 0.7167,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20251119",
+      "train_cutoff": "2025-11-19"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-20",
+      "direction": "DOWN",
+      "probability_up": 0.4023,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20251120",
+      "train_cutoff": "2025-11-20"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-24",
+      "direction": "UP",
+      "probability_up": 0.846,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251124",
+      "train_cutoff": "2025-11-24"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-25",
+      "direction": "UP",
+      "probability_up": 0.7384,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251125",
+      "train_cutoff": "2025-11-25"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-11-26",
+      "direction": "DOWN",
+      "probability_up": 0.556,
+      "outcome": "pending",
+      "fold_id": "fold_LUCK_20251126",
+      "train_cutoff": "2025-11-26"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-02",
+      "direction": "DOWN",
+      "probability_up": 0.4835,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251202",
+      "train_cutoff": "2025-12-02"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-03",
+      "direction": "DOWN",
+      "probability_up": 0.628,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251203",
+      "train_cutoff": "2025-12-03"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-05",
+      "direction": "DOWN",
+      "probability_up": 0.844,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251205",
+      "train_cutoff": "2025-12-05"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-10",
+      "direction": "DOWN",
+      "probability_up": 0.5796,
+      "outcome": "pending",
+      "fold_id": "fold_LUCK_20251210",
+      "train_cutoff": "2025-12-10"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-12",
+      "direction": "DOWN",
+      "probability_up": 0.4096,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20251212",
+      "train_cutoff": "2025-12-12"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-16",
+      "direction": "UP",
+      "probability_up": 0.767,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251216",
+      "train_cutoff": "2025-12-16"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-17",
+      "direction": "DOWN",
+      "probability_up": 0.7556,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251217",
+      "train_cutoff": "2025-12-17"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-18",
+      "direction": "DOWN",
+      "probability_up": 0.7856,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20251218",
+      "train_cutoff": "2025-12-18"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-22",
+      "direction": "UP",
+      "probability_up": 0.731,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251222",
+      "train_cutoff": "2025-12-22"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-23",
+      "direction": "UP",
+      "probability_up": 0.6084,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20251223",
+      "train_cutoff": "2025-12-23"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-29",
+      "direction": "DOWN",
+      "probability_up": 0.7509,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20251229",
+      "train_cutoff": "2025-12-29"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2025-12-31",
+      "direction": "UP",
+      "probability_up": 0.5506,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20251231",
+      "train_cutoff": "2025-12-31"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-01",
+      "direction": "DOWN",
+      "probability_up": 0.7114,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20260101",
+      "train_cutoff": "2026-01-01"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-05",
+      "direction": "UP",
+      "probability_up": 0.6558,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20260105",
+      "train_cutoff": "2026-01-05"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-07",
+      "direction": "UP",
+      "probability_up": 0.6489,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20260107",
+      "train_cutoff": "2026-01-07"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-12",
+      "direction": "UP",
+      "probability_up": 0.579,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20260112",
+      "train_cutoff": "2026-01-12"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-14",
+      "direction": "DOWN",
+      "probability_up": 0.8552,
+      "outcome": "correct",
+      "fold_id": "fold_LUCK_20260114",
+      "train_cutoff": "2026-01-14"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-15",
+      "direction": "UP",
+      "probability_up": 0.4014,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20260115",
+      "train_cutoff": "2026-01-15"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-16",
+      "direction": "DOWN",
+      "probability_up": 0.4746,
+      "outcome": "pending",
+      "fold_id": "fold_LUCK_20260116",
+      "train_cutoff": "2026-01-16"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-20",
+      "direction": "UP",
+      "probability_up": 0.7618,
+      "outcome": "pending",
+      "fold_id": "fold_LUCK_20260120",
+      "train_cutoff": "2026-01-20"
+    },
+    {
+      "symbol": "LUCK",
+      "signal_date": "2026-01-21",
+      "direction": "DOWN",
+      "probability_up": 0.7222,
+      "outcome": "incorrect",
+      "fold_id": "fold_LUCK_20260121",
+      "train_cutoff": "2026-01-21"
+    }
+  ]
+}

@@ -18,30 +18,30 @@
 
 ## B2. Backend API contract
 
-- [ ] OpenAPI draft shared with Dev A before implementation
+- [ ] OpenAPI draft shared with Dev A before implementation (partial: file ready at contracts/openapi.json, not yet sent)
 - [x] `GET /api/v1/health` implemented
-- [ ] `GET /api/v1/stocks` implemented with metadata fields
-- [ ] `GET /api/v1/stocks/{symbol}/prices` implemented with `range`, `include_ma`, `include_signals`
-- [ ] `POST /api/v1/signals/query` implemented
-- [ ] `GET /api/v1/signals/{symbol}/history` implemented
-- [ ] `GET /api/v1/signals/{symbol}/reliability` implemented
-- [ ] Input validation: 1–20 symbols, uppercase, deduplicated, unknown symbols rejected
-- [ ] Error envelope standardized across all endpoints
-- [ ] Dates returned as `YYYY-MM-DD`
-- [ ] Empty arrays returned as `[]`, never `null`
-- [ ] CORS configured for frontend origin
-- [ ] Data-only root endpoint added so deployment smoke test works
-- [ ] No training or scraping executed during user requests
+- [x] `GET /api/v1/stocks` implemented with metadata fields
+- [x] `GET /api/v1/stocks/{symbol}/prices` implemented with `range`, `include_ma`, `include_signals`
+- [x] `POST /api/v1/signals/query` implemented
+- [x] `GET /api/v1/signals/{symbol}/history` implemented
+- [x] `GET /api/v1/signals/{symbol}/reliability` implemented
+- [x] Input validation: 1–20 symbols, uppercase, deduplicated, unknown symbols rejected
+- [x] Error envelope standardized across all endpoints
+- [x] Dates returned as `YYYY-MM-DD`
+- [x] Empty arrays returned as `[]`, never `null`
+- [x] CORS configured for frontend origin
+- [x] Data-only root endpoint added so deployment smoke test works
+- [x] No training or scraping executed during user requests
 
 ## B3. Backend services
 
-- [ ] Stock service reads SQLite stock metadata
-- [ ] Price service filters by symbol and date range
-- [ ] Signal service returns only requested symbols
-- [ ] Reliability service reads model metrics tables
-- [ ] All service functions unit-tested with fixtures
-- [ ] Repository functions tested for duplicate prevention
-- [ ] `data_as_of` propagated to every signal/price response
+- [ ] Stock service reads SQLite stock metadata (partial: working on fixtures, SQLite pending Dev A)
+- [x] Price service filters by symbol and date range
+- [x] Signal service returns only requested symbols
+- [ ] Reliability service reads model metrics tables (partial: working on fixtures, SQLite pending Dev A)
+- [x] All service functions unit-tested with fixtures
+- [x] Repository functions tested for duplicate prevention
+- [x] `data_as_of` propagated to every signal/price response
 
 ## B4. Frontend layout
 

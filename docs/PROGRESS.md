@@ -26,17 +26,107 @@
 - `Makefile` created (`make dev`) to start both dev servers together — created but `make dev` not yet run end-to-end with both servers simultaneously (marked partial in checklist)
 - Git initialized, branch `dev-b/frontend-api` created, first commit made
 
-## What is still pending (Chunk 2+)
+## Chunk 2 — Fixture Data + Backend API (Dev B checklist sections B2, B3)
 
-- Chunk 2: FastAPI routes for `/stocks`, `/prices/{symbol}`, `/signals/query`, signal history, reliability (Dev B)
+**Date/time:** 2026-01-28  
+**Status:** Complete  
+**Branch:** `dev-b/frontend-api`  
+**Commit:** `1cbc9c3` + Chunk 2 commit
+
+## What was completed
+
+- Fixtures generated with fixed random seed (scripts/generate_fixtures.py):
+  - `fixtures/stocks.json` — 15 PSX symbols with name, sector, data_as_of
+  - `fixtures/prices_OGDC.json`, `prices_HBL.json`, `prices_LUCK.json` — 250 daily candles each, random walk, sma20
+  - `fixtures/signals.json` — current + ~30 historical signals each for OGDC, HBL, LUCK (outcome, fold_id, train_cutoff)
+  - `fixtures/reliability.json` — per-symbol metrics; BOP has sample_size=8, hit_rate=null
+- Repository layer: `apps/api/app/repositories/fixture_repo.py` — loads JSON fixtures, replaceable by SQLite (comment: "Replace with SQLite repository by hour 5")
+- Pydantic schemas: `apps/api/app/schemas/` — stock.py, price.py, signal.py, reliability.py, error.py
+- Services: `apps/api/app/services/` — stock_service, price_service, signal_service, reliability_service
+  - price_service filters by range (1M/3M/6M/1Y), never returns data after data_as_of
+  - signal_service returns only requested symbols
+  - reliability_service returns hit_rate=null when sample_size < 30
+  - data_as_of propagated to all price/signal responses
+- Routes under /api/v1: GET /stocks, GET /stocks/{symbol}/prices, POST /signals/query, GET /signals/{symbol}/history, GET /signals/{symbol}/reliability, plus existing GET /health and new GET /
+- Standard error envelope: {"error": {"code": "...", "message": "..."}} for all errors
+- CORS configured from API_ALLOWED_ORIGIN env variable
+- Symbol validation: 1-20, uppercase, deduplicated, unknown rejected
+- OpenAPI contract exported: `contracts/openapi.json` (run scripts/export_openapi.py)
+- Tests: 26 tests passing in apps/api/tests/ (health, stocks, prices, signals, reliability, services)
+
+## What is still pending (Chunk 3+)
+
 - Chunk 3: Watchlist UI, stock picker, chart shell (Dev B)
 - Chunk 4: TradingView Lightweight Charts price + volume + MA (Dev B)
 - Chunk 5: Signal pop-up modal with disclaimer (Dev B)
 - Chunk 6: Recharts probability + calibration panels (Dev B)
-- Dev A: data ingestion, ML model, walk-forward backtest, SQLite schema (parallel)
+- Dev A: data ingestion, ML model, walk-forward backtest, SQLite schema (parallel) — will replace fixtures
 - Integration testing and demo prep
 
 ## Exact commands to run and test
+
+### Install (clean machine)
+```bash
+# Backend
+cd psx-signal-lab/apps/api
+python -m venv .venv
+.venv/Scripts/activate        # Windows PowerShell
+# or: source .venv/bin/activate  # Git Bash
+pip install -r requirements.txt
+
+# Frontend
+cd ../web
+npm install
+```
+
+### Run the API server
+```bash
+cd psx-signal-lab/apps/api
+.venv/Scripts/activate
+uvicorn app.main:app --reload --port 8000
+# API -> http://localhost:8000
+```
+
+### Run the tests
+```bash
+cd psx-signal-lab/apps/api
+PYTHONPATH=. .venv/Scripts/python.exe -m pytest tests/ -v
+# Expected: 26 passed
+```
+
+### Test key endpoints
+```bash
+curl http://localhost:8000/api/v1/health
+# Expected: {"status":"ok"}
+
+curl http://localhost:8000/api/v1/stocks
+# Expected: 15 stocks
+
+curl "http://localhost:8000/api/v1/stocks/OGDC/prices?range=1M"
+# Expected: OGDC candles within 1 month
+
+curl -s -X POST http://localhost:8000/api/v1/signals/query -H "Content-Type: application/json" -d '{"symbols":["OGDC","HBL"]}'
+# Expected: signals for OGDC and HBL only
+
+curl "http://localhost:8000/api/v1/signals/BOP/reliability"
+# Expected: hit_rate=null (sample_size=8 < 30)
+```
+
+### Export OpenAPI contract
+```bash
+cd psx-signal-lab/apps/api
+PYTHONPATH=. .venv/Scripts/python.exe ../../scripts/export_openapi.py
+# Writes contracts/openapi.json
+```
+
+## Problems or decisions
+
+- Python 3.15 pydantic-core wheel issue: install `fastapi uvicorn pytest httpx` first, pydantic wheel may be available separately.
+- Fixture repository path uses 5 `.parent` levels due to `apps/api/app/` nesting.
+- `make dev` not yet verified running both servers simultaneously.
+- OpenAPI contract file is ready at `contracts/openapi.json` but not yet shared with Dev A (checklist item left unticked).
+- Missing price fixture files for symbols without data return `[]` gracefully (no error).
+
 
 ### Install (clean machine)
 ```bash
