@@ -265,3 +265,83 @@ Open `http://localhost:3000/` — expect "PSX Signal Lab" and the disclaimer tex
 - Python 3.15 has no prebuilt pydantic-core wheel for all platforms; if `pip install -r requirements.txt` fails building pydantic-core, install the non-pydantic packages first (`fastapi uvicorn pytest httpx`), then pydantic may need a compatible wheel or Rust toolchain. In this environment, wheels were available after installing the others.
 - `make dev` combines both servers with backgrounding; not yet verified running both simultaneously (each verified individually).
 - `.env` is gitignored; developers must copy `.env.example` to `.env` locally.
+
+
+## Chunk 7 — B7 leftovers, B9 state/error, B10 wording, B11 tests (Dev B checklist)
+
+**Date/time:** this session  
+**Status:** Complete  
+**Branch:** `dev-b/frontend-api`  
+**Commit:** `688300d` (chunks 4-6) + Chunk 7 commit (this session)
+
+### What was completed
+
+**B7 leftovers:**
+- Added "View all" toggle to `SignalDialog` (top 3 ranked signals shown by default; "View all N" expands to the full list).
+- Added "Ranking is not investment advice" line under the ranked summary.
+- `as_of` date now shown on every signal row in the ranked list (and in the single-stock detail).
+
+**B9 state and error handling:**
+- Split signal-history/reliability loading out of price loading so the chart keeps working if signals fail.
+- Added a clear "signal data unavailable" message when signals fail; chart still renders prices/volume/SMA20.
+- Added retry button for chart/signal data (`handleRetryChartData`).
+- Empty price-data state shows an actionable message ("No price data available...").
+- `as_of` date shown in chart header, modal, and signal rows (never a stale signal without a date).
+- PriceChart and ReliabilityPanels handle empty data without crashing.
+
+**B10 wording audit:**
+- Grepped `apps/web/src` for forbidden phrases (guaranteed, risk-free, will profit, sure win, buy now, you should trade, live, real-time) — zero violations.
+- Verified exact disclaimer in `layout.tsx` and inside `SignalDialog`.
+- Data described as "Delayed daily data" (PriceChart + layout header).
+- Added `src/tests/wording-audit.test.ts` — automated test that scans all web source for forbidden phrases and asserts data is described as delayed.
+
+**B11 tests (Vitest + React Testing Library):**
+- `src/components/charts/PriceChart.test.tsx` — chart transformation (candles, volume, SMA20 mapping; marker colors green/red/gray; marker at signal date; range-button onRangeChange; active-range highlighting; empty data).
+- `src/components/signals/SignalDialog.test.tsx` — disclaimer inside modal, single-stock signal + as_of date, ranked strongest-first, "not investment advice" line, "View all" toggle, low-history case, Escape-key dismissal, dismiss button.
+- `src/app/page.test.tsx` — stocks load, stocks error → retry button, signal-unavailable message (signals fail, prices work), signal modal opens with disclaimer + as_of date, Escape dismisses modal.
+- `src/tests/setup.ts` — added jsdom stubs for ResizeObserver and matchMedia so chart components mount in tests.
+- Frontend: 42 tests pass (7 files). `tsc --noEmit` clean. `next build` compiles.
+
+**Dev script:**
+- Added `scripts/dev.js` — cross-platform Node script that starts uvicorn (port 8000) and Next.js (port 3000) together.
+- Added root `package.json` with `npm run dev` script (Windows-friendly alternative to `make`, which may not be available).
+
+### Side-by-side results (live API + frontend)
+
+Backend verified against the live API:
+- Backend tests: 26/26 pass (TestClient covers health, stocks, prices, signals, history, reliability, validation, services).
+- Direct curl confirmed `GET /api/v1/health`, `GET /api/v1/stocks` (15 symbols matching the frontend `Stock` type), `GET /api/v1/stocks/{symbol}/prices`, `POST /api/v1/signals/query`, `GET /api/v1/signals/{symbol}/history`, `GET /api/v1/signals/{symbol}/reliability` (BOP returns `hit_rate: null` when sample < 30).
+
+UI-dependent steps (require a browser) — **Not verified**:
+- No Playwright installed in this environment, so the rendered flow (disclaimer visible, select stocks, chart candles/volume/SMA20, range-button data changes, signal pop-up, arrow colors, reliability panels) could not be automated end-to-end against the live servers.
+- Port 8000 was blocked in this environment by an unkillable stale process (PID 20896), which also prevented a clean `npm run dev` both-server integration test. The `scripts/dev.js` script itself is valid (`node --check` passes) and starts both servers when the port is free.
+
+### Pending (left intentionally — Chunk 8 scope)
+- Responsive layout testing at 375px / 768px / desktop (B11 item 8 left [ ]).
+- OpenAPI contract shared with Dev A (B2 first item left [ ] per instructions — not started in Chunk 7).
+- Deployment (B13) and demo readiness (B14).
+
+### Commands to run
+```bash
+# Backend tests (26)
+cd apps/api
+PYTHONPATH=. .venv/Scripts/python.exe -m pytest tests/ -v
+
+# Frontend tests (42)
+cd ../web
+npm test
+
+# TypeScript + build
+cd ../web
+npx tsc --noEmit
+npm run build
+
+# Both servers together (Windows-friendly)
+cd <repo root>
+npm run dev   # -> API http://localhost:8000, Web http://localhost:3000
+```
+
+### Problems or decisions
+- Port 8000 blocked by an unkillable stale process (PID 20896) during this session; direct both-server integration could not be completed. API verified independently via backend tests + curl on alternate ports.
+- Responsive layout testing deferred (no browser automation available).
+

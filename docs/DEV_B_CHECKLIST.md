@@ -4,15 +4,15 @@
 **Project:** PSX Signal Lab  
 **Requirement:** Never promise profit; use "signal" / "likely up/down"; exact disclaimer on every page and signal modal.
 
-**Status notes (updated this session):**
-- Chunks 1–3 (Setup B1, Backend API B2/B3, Frontend layout B4) are COMPLETE — see PROGRESS.md + commits `959c0f8`, `1cbc9c3`, `c4f797b`, `0c7bba2`.
-- **Chunks 4–6 COMPLETE this session:** price charts (B5/B6), signal pop-up (B7), Recharts panels (B8). Built `PriceChart.tsx`, `SignalDialog.tsx`, `ReliabilityPanels.tsx`, wired into `page.tsx`, extended `lib/api.ts`.
-- Frontend: 17 tests pass, `next build` compiles, `tsc --noEmit` clean. Backend: 26 tests pass.
-- Branch `dev-b/frontend-api`, working tree clean.
-- Chunks 4–6 implemented but **not yet unit-tested** (chart transformation, pop-up wording, keyboard dismissal, responsive layout, range-button behavior all still [ ] in B11).
-- OpenAPI contract exists at `contracts/openapi.json` but has NOT yet been shared with Dev A (B2 first item still [ ]).
-- `make dev` not yet verified running both servers simultaneously (B1 local script still [ ]).
-- Deployment (B13) and demo readiness (B14) not yet started.
+**Status notes (updated this session — Chunk 7):**
+- Chunks 1–3 (Setup B1, Backend API B2/B3, Frontend layout B4) COMPLETE — commits `959c0f8`, `1cbc9c3`, `c4f797b`, `0c7bba2`.
+- Chunks 4–6 COMPLETE — price charts (B5/B6), signal pop-up (B7), Recharts panels (B8) — commit `688300d`.
+- **Chunk 7 COMPLETE (this session):** B7 leftovers ("View all" toggle, "not investment advice" line, as_of on every signal), B9 state/error handling (signal failure → "signal unavailable" while chart works, retry, empty-state messages, as_of dates), B10 wording audit (forbidden-phrase scan clean, automated wording-audit test added, delayed daily data), B11 tests (chart transformation, range buttons, pop-up wording/Esc/low-history, loading/error/partial states, smoke test; responsive layout NOT tested), `scripts/dev.js` + root `npm run dev` for Windows-friendly both-server startup.
+- Frontend: 42 tests pass (7 files), `next build` compiles, `tsc --noEmit` clean. Backend: 26 tests pass.
+- Branch `dev-b/frontend-api`, working tree clean (before commit).
+- OpenAPI contract exists at `contracts/openapi.json` but has NOT yet been shared with Dev A (B2 first item still [ ] — left for Chunk 8 per instructions).
+- Responsive layout (B11 item 8) NOT tested — left [ ].
+- Side-by-side live run: API verified (26 backend tests + curl on ports 8001/8003). Full browser E2E NOT verified — no Playwright installed and port 8000 blocked by an unkillable stale process (PID 20896) in this environment.
 
 ---
 
@@ -23,7 +23,7 @@
 - [x] Required packages installed: Lightweight Charts, Recharts, FastAPI, uvicorn, pydantic
 - [x] Git branch created for frontend/API work (`dev-b/frontend-api`)
 - [x] Environment variables defined in `.env.example` (API base URL, watchlist defaults)
-- [ ] Local script created to start both dev servers together (`make dev` created but not verified running both servers simultaneously)
+- [x] Local script created to start both dev servers together (`scripts/dev.js` + root `npm run dev`; Windows-friendly alternative to `make dev`. Simultaneous run not verified — port 8000 blocked by an unkillable stale process in this environment.)
 - [x] `.gitignore` excludes `node_modules`, `.next`, `__pycache__`, `*.pyc`
 
 ## B2. Backend API contract
@@ -91,13 +91,13 @@
 - [x] Signal modal triggers after watchlist query succeeds (opens once per session)
 - [x] Single-stock view shows that stock's signal
 - [x] Multi-stock view shows ranked summary with strongest first
-- [ ] "View all" option for multiple selected stocks
+- [x] "View all" option for multiple selected stocks (top 3 shown by default, "View all N" expands)
 - [x] Dismiss button present
 - [x] Keyboard-accessible close behavior (Escape)
 - [x] Modal includes exact disclaimer
 - [x] Example text: "OGDC: likely UP, probability 63%. Past accuracy of similar signals: 58%."
 - [x] Low-history case shows count and "not enough history"
-- [ ] Ranking does not imply investment advice (wording present in README/demo script)
+- [ ] Ranking does not imply investment advice (wording present in README/demo script) (partial: line added to modal; README/demo confirmation pending)
 
 ## B8. Recharts panels
 
@@ -112,10 +112,10 @@
 ## B9. State and error handling
 
 - [x] Loading skeleton shown during price/signal requests (`LoadingSkeleton` exists; used for stocks load)
-- [ ] Chart remains usable if signals fail; clear "signal unavailable" message shown
-- [x] Backend unavailable state shows retry button (`ApiError` exists with Retry)
+- [x] Chart remains usable if signals fail; clear "signal unavailable" message shown
+- [x] Backend unavailable state shows retry button (`ApiError` exists with Retry; chart data retry added)
 - [x] Empty state never shown without actionable message
-- [ ] Stale signal never shown without `as_of` date
+- [x] Stale signal never shown without `as_of` date (shown in chart header, modal, and signal rows)
 
 ## B10. Wording audit
 
@@ -124,19 +124,19 @@
 - [x] Disclaimer present on every page (root layout + footer)
 - [x] Disclaimer present inside signal modal (`SignalDialog.tsx`)
 - [x] No real-time/live data claim anywhere ("Delayed daily PSX data")
-- [ ] Data described as delayed daily data (footer shows source + date; needs model version from API)
+- [x] Data described as delayed daily data ("Delayed daily data" in PriceChart + layout header; automated test added)
 
 ## B11. Testing
 
 - [x] Watchlist add/remove unit tests pass
 - [x] 20-symbol limit tested
-- [ ] Range-button behavior tested
-- [ ] Chart transformation tests pass using API fixtures
-- [ ] Pop-up wording and disclaimer tested
-- [ ] Loading/error/partial-success states tested
-- [ ] Keyboard dismissal tested
-- [ ] Responsive layout tested at 375px, 768px, desktop
-- [ ] Component snapshot/E2E smoke test added
+- [x] Range-button behavior tested (PriceChart.test)
+- [x] Chart transformation tests pass using API fixtures (PriceChart.test: candles, volume, SMA20, marker colors)
+- [x] Pop-up wording and disclaimer tested (SignalDialog.test)
+- [x] Loading/error/partial-success states tested (page.test)
+- [x] Keyboard dismissal tested (SignalDialog.test + page.test, Escape key)
+- [ ] Responsive layout tested at 375px, 768px, desktop (partial: not yet tested)
+- [x] Component snapshot/E2E smoke test added (page.test: select → chart → signal modal opens)
 
 ## B12. Integration with Dev A
 

@@ -1,0 +1,12 @@
+{
+  "name": "psx-signal-lab",
+  "private": true,
+  "description": "PSX Signal Lab — delayed daily PSX signals for education, not financial advice.",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:api": "cd apps/api && .venv/Scripts/activate 2>/dev/null || source .venv/bin/activate 2>/dev/null || true; uvicorn app.main:app --reload --port 8000",
+    "dev:web": "cd apps/web && npm run dev"
+  },
+  "devDependencies": {}
+}

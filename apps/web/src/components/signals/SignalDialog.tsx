@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useCallback } from "react"
+import { useCallback, useState, useEffect } from "react"
 
 import type { SignalItem } from "@/types/api"
 import type { ReliabilityResponse } from "@/types/api"
@@ -46,6 +46,10 @@ export default function SignalDialog({
   const activeReliability = activeSymbol
     ? reliabilityBySymbol[activeSymbol] ?? null
     : null
+  const [viewAll, setViewAll] = useState(false)
+
+  // Show the top signals by default; "View all" expands to the full list.
+  const displaySignals = viewAll ? ranked : ranked.slice(0, 3)
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -122,43 +126,66 @@ export default function SignalDialog({
         {activeDetail}
 
         <section className="flex-1 overflow-y-auto">
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">
-            Ranked signals (strongest first)
-          </h3>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold text-gray-700">
+              Ranked signals (strongest first)
+            </h3>
+            {ranked.length > 3 && (
+              <button
+                onClick={() => setViewAll(!viewAll)}
+                className="text-xs text-blue-600 hover:text-blue-800 underline hover:no-underline font-medium"
+                aria-expanded={viewAll}
+              >
+                {viewAll ? "Show fewer" : `View all ${ranked.length} signals`}
+              </button>
+            )}
+          </div>
+          <p className="text-xs text-gray-500 mb-4">
+            Ranking orders signals by distance from a neutral 50% probability.{" "}
+            <span className="font-medium text-amber-800">
+              It is not investment advice.
+            </span>
+          </p>
           <ul className="divide-y divide-gray-100">
-            {ranked.map((s) => {
-              const rel = reliabilityBySymbol[s.symbol] ?? null
-              const isActive = s.symbol === activeSymbol
-              return (
-                <li key={s.symbol} className="p-3 rounded-lg">
-                  <div className="flex items-center justify-between mb-1">
-                    <span
-                      className={`font-mono font-semibold text-sm ${isActive ? "text-blue-900" : "text-gray-900"}`}
-                    >
-                      {s.symbol}
-                    </span>
-                    <span
-                      className={`text-xs font-bold ${
-                        s.display_direction === "likely UP"
-                          ? "text-green-700"
-                          : s.display_direction === "likely DOWN"
-                          ? "text-red-700"
-                          : "text-gray-600"
-                      }`}
-                    >
-                      {s.display_direction}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-gray-500">
-                    <span>
-                      {s.probability_up * 100}% UP
-                    </span>
-                    <span className="text-gray-300">•</span>
-                    <span>{hitRateText(rel)}</span>
-                  </div>
-                </li>
-              )
-            })}
+            {displaySignals.length === 0 ? (
+              <li className="p-3 text-sm text-gray-500">
+                No signals available for the selected stocks.
+              </li>
+            ) : (
+              displaySignals.map((s) => {
+                const rel = reliabilityBySymbol[s.symbol] ?? null
+                const isActive = s.symbol === activeSymbol
+                return (
+                  <li key={s.symbol} className="p-3 rounded-lg">
+                    <div className="flex items-center justify-between mb-1">
+                      <span
+                        className={`font-mono font-semibold text-sm ${isActive ? "text-blue-900" : "text-gray-900"}`}
+                      >
+                        {s.symbol}
+                      </span>
+                      <span
+                        className={`text-xs font-bold ${
+                          s.display_direction === "likely UP"
+                            ? "text-green-700"
+                            : s.display_direction === "likely DOWN"
+                            ? "text-red-700"
+                            : "text-gray-600"
+                        }`}
+                      >
+                        {s.display_direction}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-gray-500">
+                      <span>{s.probability_up * 100}% UP</span>
+                      <span className="text-gray-300">•</span>
+                      <span>data as of {s.data_as_of}</span>
+                      <span className="text-gray-300">•</span>
+                      <span>{hitRateText(rel)}</span>
+                    </div>
+                  </li>
+                )
+              })
+            )}
           </ul>
         </section>
 

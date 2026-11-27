@@ -31,7 +31,7 @@ interface PriceChartProps {
    Color encodes correctness (green/red) and arrow encodes direction.
    Pending signals are gray/hollow.
 */
-function buildMarkers(signals: HistoricalSignal[]) {
+export function buildMarkers(signals: HistoricalSignal[]) {
   return signals.map((s) => {
     const isUp = s.direction === "UP"
     let color: string
@@ -46,6 +46,33 @@ function buildMarkers(signals: HistoricalSignal[]) {
       text: s.outcome !== "pending" ? `${Math.round(s.probability_up * 100)}%` : undefined,
     }
   })
+}
+
+/** Map API candles to candlestick series data (ascending by date). */
+export function mapCandles(candles: Candle[]) {
+  return candles.map((c) => ({
+    time: c.date,
+    open: c.open,
+    high: c.high,
+    low: c.low,
+    close: c.close,
+  }))
+}
+
+/** Map API candles to volume histogram data. */
+export function mapVolume(candles: Candle[]) {
+  return candles.map((c) => ({
+    time: c.date,
+    value: c.volume,
+    color: c.close >= c.open ? UP_COLOR : DOWN_COLOR,
+  }))
+}
+
+/** Map API candles to SMA20 overlay data. */
+export function mapSMA(candles: Candle[]) {
+  return candles
+    .filter((c) => c.sma20 != null)
+    .map((c) => ({ time: c.date, value: c.sma20! }))
 }
 
 export default function PriceChart({

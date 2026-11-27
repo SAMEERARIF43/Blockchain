@@ -30,16 +30,25 @@ export default function HomePage() {
   const { symbols, error: watchlistError } = useWatchlist()
   const [activeSymbol, setActiveSymbol] = useState<string | null>(null)
 
-  // Chart data for the active symbol
+  // ---- Chart (price) data for the active symbol ----
   const [range, setRange] = useState<"1M" | "3M" | "6M" | "1Y">(DEFAULT_RANGE)
   const [pricesLoading, setPricesLoading] = useState(false)
   const [pricesError, setPricesError] = useState<string | null>(null)
-  const [candles, setCandles] = useState<{ date: string; open: number; high: number; low: number; close: number; volume: number; sma20: number | null }[]>([])
-  const [signalsHistory, setSignalsHistory] = useState<HistoricalSignal[]>([])
+  const [candles, setCandles] = useState<{
+    date: string
+    open: number
+    high: number
+    low: number
+    close: number
+    volume: number
+    sma20: number | null
+  }[]>([])
+  const [dataAsOf, setDataAsOf] = useState<string | null>(null)
 
-  // Signals for all selected stocks (drives the pop-up + ranked list)
+  // ---- Signal data (current signals for all watchlist + history for active) ----
   const [signalsLoading, setSignalsLoading] = useState(false)
   const [signalsError, setSignalsError] = useState<string | null>(null)
+  const [signalsUnavailable, setSignalsUnavailable] = useState(false)
   const [allSignals, setAllSignals] = useState<{
     symbol: string
     signal_date: string
@@ -51,10 +60,11 @@ export default function HomePage() {
     model_version: string
     data_as_of: string
   }[]>([])
+  const [signalsHistory, setSignalsHistory] = useState<HistoricalSignal[]>([])
   const [signalDialogOpen, setSignalDialogOpen] = useState(false)
   const dialogOpenedRef = useRef(false)
 
-  // Reliability for the active symbol
+  // ---- Reliability for the active symbol ----
   const [reliabilityLoading, setReliabilityLoading] = useState(false)
   const [reliability, setReliability] = useState<{
     symbol: string
@@ -83,42 +93,82 @@ export default function HomePage() {
     loadStocks()
   }, [loadStocks])
 
-  const handleRetry = () => loadStocks()
+  const handleRetryStocks = () => loadStocks()
 
   const handleSelectSymbol = (symbol: string) => {
     setActiveSymbol(symbol)
     setSignalDialogOpen(false)
   }
 
-  // Fetch prices + history + reliability whenever the active symbol or range changes.
+  // Fetch prices (candles) for the active symbol. Chart works even if signals fail.
   useEffect(() => {
     if (!activeSymbol) {
       setCandles([])
-      setSignalsHistory([])
-      setReliability(null)
+      setDataAsOf(null)
       return
     }
     let cancelled = false
     const load = async () => {
       setPricesLoading(true)
       setPricesError(null)
+      try {
+        const priceData = await fetchPrices({
+          symbol: activeSymbol,
+          range,
+          includeMa: true,
+          includeSignals: false,
+        })
+        if (cancelled) return
+        setCandles(priceData.candles)
+        setDataAsOf(priceData.data_as_of)
+      } catch (err) {
+        if (cancelled) return
+        setPricesError(
+          err instanceof Error ? err.message : "Failed to load price data",
+        )
+      } finally {
+        if (!cancelled) setPricesLoading(false)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [activeSymbol, range])
+
+  // Fetch signal history + reliability for the active symbol.
+  // Kept separate from prices so a signal failure does not break the chart.
+  useEffect(() => {
+    if (!activeSymbol) {
+      setSignalsHistory([])
+      setReliability(null)
+      setSignalsUnavailable(false)
+      return
+    }
+    let cancelled = false
+    const load = async () => {
+      setSignalsLoading(true)
+      setSignalsError(null)
+      setSignalsUnavailable(false)
       setReliabilityLoading(true)
       try {
-        const [priceData, historyData, reliabilityData] = await Promise.all([
-          fetchPrices({ symbol: activeSymbol, range, includeMa: true, includeSignals: false }),
+        const [historyData, reliabilityData] = await Promise.all([
           fetchSignalHistory(activeSymbol),
           fetchReliability(activeSymbol),
         ])
         if (cancelled) return
-        setCandles(priceData.candles)
         setSignalsHistory(historyData.signals)
         setReliability(reliabilityData)
       } catch (err) {
         if (cancelled) return
-        setPricesError(err instanceof Error ? err.message : "Failed to load chart data")
+        // Chart stays usable; show a clear "signal unavailable" message.
+        setSignalsError(
+          err instanceof Error ? err.message : "Failed to load signal data",
+        )
+        setSignalsUnavailable(true)
       } finally {
         if (!cancelled) {
-          setPricesLoading(false)
+          setSignalsLoading(false)
           setReliabilityLoading(false)
         }
       }
@@ -126,6 +176,26 @@ export default function HomePage() {
     load()
     return () => {
       cancelled = true
+    }
+  }, [activeSymbol])
+
+  // Retry price + signal data for the active symbol.
+  const handleRetryChartData = useCallback(async () => {
+    if (!activeSymbol) return
+    setPricesError(null)
+    setSignalsError(null)
+    setSignalsUnavailable(false)
+    try {
+      await Promise.all([
+        fetchPrices({ symbol: activeSymbol, range, includeMa: true, includeSignals: false }),
+        fetchSignalHistory(activeSymbol),
+        fetchReliability(activeSymbol),
+      ])
+      // Prices are loaded by the range effect; just clear error flags here.
+    } catch (err) {
+      setPricesError(err instanceof Error ? err.message : "Retry failed")
+      setSignalsError(err instanceof Error ? err.message : "Retry failed")
+      setSignalsUnavailable(true)
     }
   }, [activeSymbol, range])
 
@@ -140,14 +210,15 @@ export default function HomePage() {
         const data = await fetchSignals(symbols)
         if (cancelled) return
         setAllSignals(data.signals)
-        // Open the signal pop-up after the watchlist query succeeds (once per session).
         if (!dialogOpenedRef.current) {
           dialogOpenedRef.current = true
           setSignalDialogOpen(true)
         }
       } catch (err) {
         if (cancelled) return
-        setSignalsError(err instanceof Error ? err.message : "Failed to load signals")
+        setSignalsError(
+          err instanceof Error ? err.message : "Failed to load signals",
+        )
       } finally {
         if (!cancelled) setSignalsLoading(false)
       }
@@ -171,7 +242,7 @@ export default function HomePage() {
   if (stocksError) {
     return (
       <main className="max-w-2xl mx-auto p-6">
-        <ApiError message={stocksError} onRetry={handleRetry} />
+        <ApiError message={stocksError} onRetry={handleRetryStocks} />
       </main>
     )
   }
@@ -197,11 +268,6 @@ export default function HomePage() {
           <p className="text-sm text-amber-800">{watchlistError}</p>
         </div>
       )}
-      {signalsError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-          <p className="text-sm text-red-800">{signalsError}</p>
-        </div>
-      )}
 
       {/* Active stock workspace */}
       {activeSymbol && activeStock && (
@@ -212,37 +278,79 @@ export default function HomePage() {
                 {activeStock.symbol} — {activeStock.name}
               </h2>
               <p className="text-sm text-gray-600">
-                Data as of {activeStock.data_as_of}
+                Data as of {dataAsOf ?? activeStock.data_as_of}
               </p>
             </div>
+            {signalsUnavailable && (
+              <span className="text-xs font-medium text-red-700 bg-red-50 px-2 py-1 rounded">
+                Signal data unavailable — chart still shows delayed prices
+              </span>
+            )}
           </div>
 
-          <PriceChart
-            symbol={activeSymbol}
-            candles={candles}
-            signals={signalsHistory}
-            range={range}
-            includeMa={true}
-            onRangeChange={setRange}
-          />
+          {/* Price chart — always renders when candles are available. */}
+          {pricesLoading && (
+            <div className="rounded-xl border border-gray-200 bg-white p-6">
+              <LoadingSkeleton />
+            </div>
+          )}
+          {!pricesLoading && candles.length === 0 && !pricesError && (
+            <div className="rounded-xl border border-gray-200 bg-white p-6">
+              <p className="text-sm text-gray-500">
+                No price data available for {activeSymbol} in the {range} range.
+              </p>
+            </div>
+          )}
+          {!pricesLoading && candles.length > 0 && (
+            <PriceChart
+              symbol={activeSymbol}
+              candles={candles}
+              signals={signalsHistory}
+              range={range}
+              includeMa={true}
+              onRangeChange={setRange}
+            />
+          )}
+          {pricesError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+              <p className="text-sm text-red-800">{pricesError}</p>
+              <button
+                onClick={handleRetryChartData}
+                className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm hover:bg-red-700"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {/* Signal history load/skeleton state for the active symbol. */}
+          {signalsLoading && candles.length > 0 && (
+            <div className="rounded-xl border border-gray-200 bg-white p-6">
+              <LoadingSkeleton />
+              <p className="mt-2 text-xs text-gray-500">Loading signal track record…</p>
+            </div>
+          )}
+          {/* "signal unavailable" message — chart still works. */}
+          {signalsUnavailable && candles.length > 0 && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+              <p className="text-sm text-red-800">
+                Signal data unavailable for {activeSymbol}. The price chart still
+                shows delayed daily data.
+              </p>
+              <button
+                onClick={handleRetryChartData}
+                className="mt-2 px-4 py-2 bg-red-600 text-white rounded text-sm hover:bg-red-700"
+              >
+                Retry signal data
+              </button>
+            </div>
+          )}
 
           <ReliabilityPanels
             symbol={activeSymbol}
             reliability={reliability}
             history={signalsHistory}
           />
-
-          {/* Signals loading / error states for the active symbol chart area */}
-          {pricesLoading && (
-            <div className="rounded-xl border border-gray-200 bg-white p-6">
-              <LoadingSkeleton />
-            </div>
-          )}
-          {pricesError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-              <p className="text-sm text-red-800">{pricesError}</p>
-            </div>
-          )}
         </section>
       )}
 
