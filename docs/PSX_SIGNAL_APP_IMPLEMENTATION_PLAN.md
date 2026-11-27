@@ -123,9 +123,9 @@ Training one model once is safer and faster than retraining a separate model whe
 
 ```text
 psx-signal-lab/
-├── apps/
-│   ├── web/                              # Next.js + Tailwind
-│   │   ├── app/
+├── frontend/
+│   # Next.js + Tailwind (frontend root)
+│   ├── app/
 │   │   │   ├── layout.tsx               # Global disclaimer
 │   │   │   ├── page.tsx                 # Watchlist + stock dashboard
 │   │   │   └── error.tsx
@@ -156,8 +156,8 @@ psx-signal-lab/
 │   ├── package.json
 │   ├── tailwind.config.ts
 │   └── next.config.ts
-│   └── api/                              # FastAPI
-│       ├── app/
+├── backend/                             # FastAPI (backend root)
+│   ├── app/
 │       │   ├── main.py
 │       │   ├── api/
 │       │   │   ├── dependencies.py
@@ -228,8 +228,8 @@ psx-signal-lab/
 
 ### Ownership boundary
 
-- **Dev A owns:** `apps/api/app/db`, `apps/api/app/ml`, ingestion/training scripts, data files, model tests.
-- **Dev B owns:** `apps/web`, FastAPI routes/schemas/services, API contract, frontend tests, deployment configuration.
+- **Dev A owns:** `backend/app/db`, `backend/app/ml`, ingestion/training scripts, data files, model tests.
+- **Dev B owns:** `frontend`, FastAPI routes/schemas/services, API contract, frontend tests, deployment configuration.
 - **Shared:** `contracts/openapi.json`, root scripts, README, optional blockchain.
 
 Avoid both developers editing the same files. Dev A exposes small Python interfaces; Dev B consumes them through the API.
@@ -786,7 +786,7 @@ Assume a 30-minute lunch/snack break is taken around hour 5.5–6. Keep integrat
 
 | Time | Dev A — Data and ML | Dev B — Frontend, charts, API | Integration/output |
 |---|---|---|---|
-| 0:00–0:30 | Confirm stock universe; test one delayed daily source for 3 symbols; identify corporate-action limitations. | Create `apps/web` and `apps/api` skeletons; draft OpenAPI shapes for stocks, prices, and signals. | **Gate 0:** agree on symbols, source strategy, JSON field names, and disclaimer placement. |
+| 0:00–0:30 | Confirm stock universe; test one delayed daily source for 3 symbols; identify corporate-action limitations. | Create `frontend` and `backend` skeletons; draft OpenAPI shapes for stocks, prices, and signals. | **Gate 0:** agree on symbols, source strategy, JSON field names, and disclaimer placement. |
 | 0:30–1:30 | Build provider adapter; fetch and cache one symbol; define SQLite schema and data-quality checks. | Build Tailwind shell, watchlist UI, stock API route, and a mock price chart. | **Gate 1:** mock `/stocks` and `/prices/{symbol}` responses render in the chart. |
 | 1:30–2:00 | Extend ingestion to all candidate symbols; report missing/bad symbols. | Implement watchlist add/remove, 10–20 validation, localStorage persistence, and stock tabs. | Demo the watchlist flow using mocked or real stock names. |
 | 2:00–3:00 | Normalize data; validate OHLCV; implement feature and label functions with warm-up handling. | Implement real price-history endpoint, range slicing, volume, and frontend data adapter. | **Gate 2:** real candles and volume appear for at least 12 symbols. |

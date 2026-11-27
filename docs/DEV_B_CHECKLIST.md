@@ -18,8 +18,8 @@
 
 ## B1. Setup
 
-- [x] Next.js + Tailwind project created in `apps/web`
-- [x] FastAPI project created in `apps/api`
+- [x] Next.js + Tailwind project created in `frontend`
+- [x] FastAPI project created in `backend`
 - [x] Required packages installed: Lightweight Charts, Recharts, FastAPI, uvicorn, pydantic
 - [x] Git branch created for frontend/API work (`dev-b/frontend-api`)
 - [x] Environment variables defined in `.env.example` (API base URL, watchlist defaults)

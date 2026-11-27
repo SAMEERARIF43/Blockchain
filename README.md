@@ -19,7 +19,7 @@
 
 ### 1. Install backend (FastAPI)
 ```bash
-cd apps/api
+cd backend
 python -m venv .venv
 # Activate venv (Windows PowerShell):
 .venv\Scripts\Activate.ps1
@@ -30,7 +30,7 @@ pip install -r requirements.txt
 
 ### 2. Install frontend (Next.js)
 ```bash
-cd apps/web
+cd frontend
 npm install
 ```
 

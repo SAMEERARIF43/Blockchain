@@ -10,8 +10,8 @@
 ## What was completed
 
 - Project structure created:
-  - `apps/web/` — Next.js 14 + TypeScript + Tailwind CSS
-  - `apps/api/` — FastAPI project
+  - `frontend/` — Next.js 14 + TypeScript + Tailwind CSS
+  - `backend/` — FastAPI project
   - `contracts/` (empty, with `.gitkeep`)
   - `fixtures/` (empty, with `.gitkeep`)
   - `docs/` — contains the two plan/checklist files
@@ -40,9 +40,9 @@
   - `fixtures/prices_OGDC.json`, `prices_HBL.json`, `prices_LUCK.json` — 250 daily candles each, random walk, sma20
   - `fixtures/signals.json` — current + ~30 historical signals each for OGDC, HBL, LUCK (outcome, fold_id, train_cutoff)
   - `fixtures/reliability.json` — per-symbol metrics; BOP has sample_size=8, hit_rate=null
-- Repository layer: `apps/api/app/repositories/fixture_repo.py` — loads JSON fixtures, replaceable by SQLite (comment: "Replace with SQLite repository by hour 5")
-- Pydantic schemas: `apps/api/app/schemas/` — stock.py, price.py, signal.py, reliability.py, error.py
-- Services: `apps/api/app/services/` — stock_service, price_service, signal_service, reliability_service
+- Repository layer: `backend/app/repositories/fixture_repo.py` — loads JSON fixtures, replaceable by SQLite (comment: "Replace with SQLite repository by hour 5")
+- Pydantic schemas: `backend/app/schemas/` — stock.py, price.py, signal.py, reliability.py, error.py
+- Services: `backend/app/services/` — stock_service, price_service, signal_service, reliability_service
   - price_service filters by range (1M/3M/6M/1Y), never returns data after data_as_of
   - signal_service returns only requested symbols
   - reliability_service returns hit_rate=null when sample_size < 30
@@ -52,7 +52,7 @@
 - CORS configured from API_ALLOWED_ORIGIN env variable
 - Symbol validation: 1-20, uppercase, deduplicated, unknown rejected
 - OpenAPI contract exported: `contracts/openapi.json` (run scripts/export_openapi.py)
-- Tests: 26 tests passing in apps/api/tests/ (health, stocks, prices, signals, reliability, services)
+- Tests: 26 tests passing in backend/tests/ (health, stocks, prices, signals, reliability, services)
 
 ## Chunk 3 — Frontend Layout + Watchlist (Dev B checklist section B4)
 
@@ -62,17 +62,17 @@
 
 ## What was completed
 
-- Types: `apps/web/src/types/api.ts` — TypeScript types matching OpenAPI contract (Stock, StocksResponse, Candle, PriceResponse, SignalItem, SignalsQueryResponse, HistoricalSignal, SignalHistoryResponse, ReliabilityResponse, ApiError)
-- API client: `apps/web/src/lib/api.ts` — typed fetch helper with `fetchStocks()` and `healthCheck()`, standard error envelope handling (`ApiErrorWithStatus`)
-- localStorage helpers: `apps/web/src/lib/watchlist.ts` — `loadWatchlist()` / `saveWatchlist()`, SSR-safe, try/catch
-- Hook: `apps/web/src/hooks/useWatchlist.ts` — watchlist state with add/remove/toggle/clear, max 20 symbols enforced, localStorage persistence, defaults from env
+- Types: `frontend/src/types/api.ts` — TypeScript types matching OpenAPI contract (Stock, StocksResponse, Candle, PriceResponse, SignalItem, SignalsQueryResponse, HistoricalSignal, SignalHistoryResponse, ReliabilityResponse, ApiError)
+- API client: `frontend/src/lib/api.ts` — typed fetch helper with `fetchStocks()` and `healthCheck()`, standard error envelope handling (`ApiErrorWithStatus`)
+- localStorage helpers: `frontend/src/lib/watchlist.ts` — `loadWatchlist()` / `saveWatchlist()`, SSR-safe, try/catch
+- Hook: `frontend/src/hooks/useWatchlist.ts` — watchlist state with add/remove/toggle/clear, max 20 symbols enforced, localStorage persistence, defaults from env
 - Components:
   - `StockPicker.tsx` — 15 stocks with search/filter box and checkboxes, add/remove controls
   - `WatchlistTabs.tsx` — tabs/cards for selected stocks, click to set active stock, empty state message
   - `LoadingSkeleton.tsx` — animated placeholder while stocks load
   - `ApiError.tsx` — error message with Retry button
-- Layout: `apps/web/src/app/layout.tsx` — persistent disclaimer banner (top), header with product name + "Delayed daily PSX data", footer with data source + model version + disclaimer
-- Page: `apps/web/src/app/page.tsx` — fetches stocks, loading/error states, watchlist + tabs, active stock placeholder ("Chart coming in Chunk 4")
+- Layout: `frontend/src/app/layout.tsx` — persistent disclaimer banner (top), header with product name + "Delayed daily PSX data", footer with data source + model version + disclaimer
+- Page: `frontend/src/app/page.tsx` — fetches stocks, loading/error states, watchlist + tabs, active stock placeholder ("Chart coming in Chunk 4")
 - Tests (Vitest + React Testing Library): 17 tests passing
   - useWatchlist: add/remove/toggle/clear, duplicates rejected, 20-limit enforced, localStorage persistence
   - StockPicker: renders list, add/remove via checkboxes, search filter
@@ -92,20 +92,20 @@
 ### Install (clean machine)
 ```bash
 # Backend
-cd psx-signal-lab/apps/api
+cd psx-signal-lab/backend
 python -m venv .venv
 .venv/Scripts/activate        # Windows PowerShell
 # or: source .venv/bin/activate  # Git Bash
 pip install -r requirements.txt
 
 # Frontend
-cd ../web
+cd ../frontend
 npm install
 ```
 
 ### Run the API server
 ```bash
-cd psx-signal-lab/apps/api
+cd psx-signal-lab/backend
 .venv/Scripts/activate
 uvicorn app.main:app --reload --port 8000
 # API -> http://localhost:8000
@@ -113,7 +113,7 @@ uvicorn app.main:app --reload --port 8000
 
 ### Run the web dev server
 ```bash
-cd psx-signal-lab/apps/web
+cd psx-signal-lab/frontend
 npm install
 npm run dev
 # Web -> http://localhost:3000
@@ -122,11 +122,11 @@ npm run dev
 ### Run all tests
 ```bash
 # Backend (26 tests)
-cd psx-signal-lab/apps/api
+cd psx-signal-lab/backend
 PYTHONPATH=. .venv/Scripts/python.exe -m pytest tests/ -v
 
 # Frontend (17 tests)
-cd psx-signal-lab/apps/web
+cd psx-signal-lab/frontend
 npm test
 ```
 
@@ -150,7 +150,7 @@ curl "http://localhost:8000/api/v1/signals/BOP/reliability"
 
 ### Export OpenAPI contract
 ```bash
-cd psx-signal-lab/apps/api
+cd psx-signal-lab/backend
 PYTHONPATH=. .venv/Scripts/python.exe ../../scripts/export_openapi.py
 # Writes contracts/openapi.json
 ```
@@ -158,7 +158,7 @@ PYTHONPATH=. .venv/Scripts/python.exe ../../scripts/export_openapi.py
 ## Problems or decisions
 
 - Python 3.15 pydantic-core wheel issue: install `fastapi uvicorn pytest httpx` first, pydantic wheel may be available separately.
-- Fixture repository path uses 5 `.parent` levels due to `apps/api/app/` nesting.
+- Fixture repository path uses 4 `.parent` levels due to `backend/app/` nesting.
 - `make dev` not yet verified running both servers simultaneously.
 - OpenAPI contract file is ready at `contracts/openapi.json` but not yet shared with Dev A (checklist item left unticked).
 - Missing price fixture files for symbols without data return `[]` gracefully (no error).
@@ -169,20 +169,20 @@ PYTHONPATH=. .venv/Scripts/python.exe ../../scripts/export_openapi.py
 ### Install (clean machine)
 ```bash
 # Backend
-cd psx-signal-lab/apps/api
+cd psx-signal-lab/backend
 python -m venv .venv
 .venv/Scripts/activate        # Windows PowerShell
 # or: source .venv/bin/activate  # Git Bash
 pip install -r requirements.txt
 
 # Frontend
-cd ../web
+cd ../frontend
 npm install
 ```
 
 ### Run the API server
 ```bash
-cd psx-signal-lab/apps/api
+cd psx-signal-lab/backend
 .venv/Scripts/activate
 uvicorn app.main:app --reload --port 8000
 # API -> http://localhost:8000
@@ -190,7 +190,7 @@ uvicorn app.main:app --reload --port 8000
 
 ### Run the tests
 ```bash
-cd psx-signal-lab/apps/api
+cd psx-signal-lab/backend
 PYTHONPATH=. .venv/Scripts/python.exe -m pytest tests/ -v
 # Expected: 26 passed
 ```
@@ -215,7 +215,7 @@ curl "http://localhost:8000/api/v1/signals/BOP/reliability"
 
 ### Export OpenAPI contract
 ```bash
-cd psx-signal-lab/apps/api
+cd psx-signal-lab/backend
 PYTHONPATH=. .venv/Scripts/python.exe ../../scripts/export_openapi.py
 # Writes contracts/openapi.json
 ```
@@ -223,7 +223,7 @@ PYTHONPATH=. .venv/Scripts/python.exe ../../scripts/export_openapi.py
 ## Problems or decisions
 
 - Python 3.15 pydantic-core wheel issue: install `fastapi uvicorn pytest httpx` first, pydantic wheel may be available separately.
-- Fixture repository path uses 5 `.parent` levels due to `apps/api/app/` nesting.
+- Fixture repository path uses 4 `.parent` levels due to `backend/app/` nesting.
 - `make dev` not yet verified running both servers simultaneously.
 - OpenAPI contract file is ready at `contracts/openapi.json` but not yet shared with Dev A (checklist item left unticked).
 - Missing price fixture files for symbols without data return `[]` gracefully (no error).
@@ -232,14 +232,14 @@ PYTHONPATH=. .venv/Scripts/python.exe ../../scripts/export_openapi.py
 ### Install (clean machine)
 ```bash
 # Backend
-cd apps/api
+cd backend
 python -m venv .venv
 .venv/Scripts/activate        # Windows PowerShell
 # or: source .venv/bin/activate  # Git Bash
 pip install -r requirements.txt
 
 # Frontend
-cd ../web
+cd ../frontend
 npm install
 ```
 
@@ -290,7 +290,7 @@ Open `http://localhost:3000/` — expect "PSX Signal Lab" and the disclaimer tex
 - PriceChart and ReliabilityPanels handle empty data without crashing.
 
 **B10 wording audit:**
-- Grepped `apps/web/src` for forbidden phrases (guaranteed, risk-free, will profit, sure win, buy now, you should trade, live, real-time) — zero violations.
+- Grepped `frontend/src` for forbidden phrases (guaranteed, risk-free, will profit, sure win, buy now, you should trade, live, real-time) — zero violations.
 - Verified exact disclaimer in `layout.tsx` and inside `SignalDialog`.
 - Data described as "Delayed daily data" (PriceChart + layout header).
 - Added `src/tests/wording-audit.test.ts` — automated test that scans all web source for forbidden phrases and asserts data is described as delayed.
@@ -324,15 +324,15 @@ UI-dependent steps (require a browser) — **Not verified**:
 ### Commands to run
 ```bash
 # Backend tests (26)
-cd apps/api
+cd backend
 PYTHONPATH=. .venv/Scripts/python.exe -m pytest tests/ -v
 
 # Frontend tests (42)
-cd ../web
+cd ../frontend
 npm test
 
 # TypeScript + build
-cd ../web
+cd ../frontend
 npx tsc --noEmit
 npm run build
 
