@@ -1,7 +1,7 @@
 """Export the FastAPI OpenAPI schema to contracts/openapi.json.
 
 Usage:
-    cd backend
+    cd apps/api
     .venv/Scripts/python.exe ../../scripts/export_openapi.py
 
 Run this whenever the API shape changes and share with Dev A.

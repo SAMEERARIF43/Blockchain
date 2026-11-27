@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-FIXTURE_DIR = Path(__file__).resolve().parent.parent.parent.parent / "fixtures"
+FIXTURE_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "fixtures"
 
 _cache: Dict[str, Any] = {}
 
