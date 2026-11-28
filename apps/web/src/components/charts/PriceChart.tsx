@@ -12,25 +12,21 @@ import type { HistoricalSignal } from "@/types/api"
 
 type Range = "1M" | "3M" | "6M" | "1Y"
 
-const UP_COLOR = "#15803d" // green — resolved correct
-const DOWN_COLOR = "#b91c1c" // red — resolved incorrect
-const PENDING_COLOR = "#94a3b8" // gray — unresolved/pending
-const SMA_COLOR = "#2563eb" // blue — SMA20 overlay
+const UP_COLOR = "#15803d" // green — resolved correct / up candle
+const DOWN_COLOR = "#b91c1c" // red — resolved incorrect / down candle
+const PENDING_COLOR = "#94a3b8" // slate — unresolved/pending
+const SMA20_COLOR = "#22d3ee" // cyan — SMA20 overlay
+const SMA50_COLOR = "#a855f7" // purple — SMA50 overlay
 
 interface PriceChartProps {
   symbol: string
   candles: Candle[]
   signals: HistoricalSignal[]
   range: Range
-  includeMa: boolean
   onRangeChange?: (range: Range) => void
 }
 
-/** Build marker data for historical signal arrows.
-   Marker is placed at the signal date t (not the future outcome date).
-   Color encodes correctness (green/red) and arrow encodes direction.
-   Pending signals are gray/hollow.
-*/
+/** Build marker data for historical signal arrows at signal date t. */
 export function buildMarkers(signals: HistoricalSignal[]) {
   return signals.map((s) => {
     const isUp = s.direction === "UP"
@@ -48,7 +44,7 @@ export function buildMarkers(signals: HistoricalSignal[]) {
   })
 }
 
-/** Map API candles to candlestick series data (ascending by date). */
+/** Map API candles to candlestick series data. */
 export function mapCandles(candles: Candle[]) {
   return candles.map((c) => ({
     time: c.date,
@@ -68,11 +64,11 @@ export function mapVolume(candles: Candle[]) {
   }))
 }
 
-/** Map API candles to SMA20 overlay data. */
-export function mapSMA(candles: Candle[]) {
+/** Map API candles to SMA overlay data. */
+export function mapSMA(candles: Candle[], field: "sma20" | "sma50") {
   return candles
-    .filter((c) => c.sma20 != null)
-    .map((c) => ({ time: c.date, value: c.sma20! }))
+    .filter((c) => (c as any)[field] != null)
+    .map((c) => ({ time: c.date, value: (c as any)[field]! }))
 }
 
 export default function PriceChart({
@@ -80,23 +76,23 @@ export default function PriceChart({
   candles,
   signals,
   range,
-  includeMa,
   onRangeChange,
 }: PriceChartProps) {
   const chartContainerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<IChartApi | null>(null)
   const candleSeriesRef = useRef<any>(null)
   const volumeSeriesRef = useRef<any>(null)
-  const smaSeriesRef = useRef<any>(null)
+  const sma20SeriesRef = useRef<any>(null)
+  const sma50SeriesRef = useRef<any>(null)
 
   const updateChart = useCallback(() => {
     const chart = chartRef.current
     const candleSeries = candleSeriesRef.current
     const volumeSeries = volumeSeriesRef.current
-    const smaSeries = smaSeriesRef.current
+    const sma20Series = sma20SeriesRef.current
+    const sma50Series = sma50SeriesRef.current
     if (!chart || !candleSeries || !volumeSeries) return
 
-    // Candlestick data: time strings stay in PSX local calendar (no UTC shift).
     const candleData = candles.map((c) => ({
       time: c.date,
       open: c.open,
@@ -106,7 +102,6 @@ export default function PriceChart({
     }))
     candleSeries.setData(candleData)
 
-    // Volume histogram: green on up days, red on down days.
     const volumeData = candles.map((c) => ({
       time: c.date,
       value: c.volume,
@@ -114,40 +109,52 @@ export default function PriceChart({
     }))
     volumeSeries.setData(volumeData)
 
-    // SMA20 overlay line.
-    if (includeMa && smaSeries) {
-      const smaData = candles
-        .filter((c) => c.sma20 != null)
-        .map((c) => ({ time: c.date, value: c.sma20! }))
-      smaSeries.setData(smaData)
+    if (sma20Series) {
+      sma20Series.setData(mapSMA(candles, "sma20"))
+    }
+    if (sma50Series) {
+      sma50Series.setData(mapSMA(candles, "sma50"))
     }
 
-    // Signal arrows mapped from API signals[] response.
     candleSeries.setMarkers(buildMarkers(signals))
-  }, [candles, signals, includeMa])
+  }, [candles, signals])
 
-  // One-time chart creation.
   useEffect(() => {
     const container = chartContainerRef.current
     if (!container || chartRef.current) return
 
     const chart = createChart(container, {
       layout: {
-        background: { type: ColorType.Solid, color: "#ffffff" },
-        textColor: "#374151",
-        fontSize: 12,
+        background: { type: ColorType.Solid, color: "#0f172a" },
+        textColor: "#94a3b8",
+        fontSize: 11,
       },
       grid: {
-        vertLines: { color: "#e5e7eb" },
-        horzLines: { color: "#e5e7eb" },
+        vertLines: { color: "#1e293b" },
+        horzLines: { color: "#1e293b" },
       },
-      width: container.clientWidth || 640,
-      height: 360,
+      width: container.clientWidth || 700,
+      height: 420,
       rightPriceScale: {
-        scaleMargins: { top: 0.22, bottom: 0.28 },
+        scaleMargins: { top: 0.15, bottom: 0.25 },
+        borderVisible: false,
+      },
+      leftPriceScale: {
+        borderVisible: false,
       },
       timeScale: {
         timeVisible: true,
+        borderVisible: false,
+      },
+      handleScroll: {
+        vertTouchDrag: false,
+        horzTouchDrag: false,
+        mouseWheel: false,
+      },
+      crosshair: {
+        mode: 1,
+        vertLine: { color: "#64748b", width: 1, style: 2 },
+        horzLine: { color: "#64748b", width: 1, style: 2 },
       },
     })
     chartRef.current = chart
@@ -157,6 +164,8 @@ export default function PriceChart({
       downColor: DOWN_COLOR,
       wickUpColor: UP_COLOR,
       wickDownColor: DOWN_COLOR,
+      borderVisible: false,
+      wickVisible: true,
       priceFormat: { type: "price", precision: 2 },
     })
     candleSeriesRef.current = candleSeries
@@ -167,24 +176,29 @@ export default function PriceChart({
     })
     volumeSeriesRef.current = volumeSeries
 
-    // Keep volume scale labels subtle.
     chart.priceScale("volume").applyOptions({ visible: false })
 
-    if (includeMa) {
-      const smaSeries = chart.addLineSeries({
-        color: SMA_COLOR,
-        lineWidth: 2,
-        priceLineVisible: false,
-        lastValueVisible: false,
-      })
-      smaSeriesRef.current = smaSeries
-    }
+    const sma20Series = chart.addLineSeries({
+      color: SMA20_COLOR,
+      lineWidth: 1,
+      priceLineVisible: false,
+      lastValueVisible: false,
+    })
+    sma20SeriesRef.current = sma20Series
+
+    const sma50Series = chart.addLineSeries({
+      color: SMA50_COLOR,
+      lineWidth: 1,
+      priceLineVisible: false,
+      lastValueVisible: false,
+    })
+    sma50SeriesRef.current = sma50Series
 
     updateChart()
 
     const handleResize = () => {
-      const w = container.clientWidth || 640
-      chart.applyOptions({ width: w, height: 360 })
+      const w = container.clientWidth || 700
+      chart.applyOptions({ width: w, height: 420 })
     }
     const ro = new ResizeObserver(handleResize)
     ro.observe(container)
@@ -195,11 +209,11 @@ export default function PriceChart({
       chartRef.current = null
       candleSeriesRef.current = null
       volumeSeriesRef.current = null
-      smaSeriesRef.current = null
+      sma20SeriesRef.current = null
+      sma50SeriesRef.current = null
     }
-  }, [includeMa, updateChart])
+  }, [updateChart])
 
-  // Re-render chart when data/range changes (without destroying the chart instance).
   useEffect(() => {
     updateChart()
   }, [updateChart])
@@ -210,22 +224,22 @@ export default function PriceChart({
   }
 
   return (
-    <div className="w-full rounded-xl border border-gray-200 bg-white shadow-sm p-4">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-gray-700">
-          <span className="font-mono">{symbol}</span>
-          <span className="text-gray-400">|</span>
+    <div className="w-full rounded-xl border border-slate-700 bg-slate-900 overflow-hidden">
+      <div className="flex items-center justify-between gap-2 mb-2 px-3 py-1">
+        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <span className="font-mono text-slate-200">{symbol}</span>
+          <span className="text-slate-500">|</span>
           <span>Delayed daily data</span>
         </div>
-        <div className="flex gap-1 text-xs">
+        <div className="flex gap-0.5">
           {["1M", "3M", "6M", "1Y"].map((r) => (
             <button
               key={r}
               onClick={() => handleRangeClick(r as Range)}
-              className={`px-2.5 py-1 rounded border text-sm font-medium transition-colors ${
+              className={`px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${
                 r === range
                   ? "bg-blue-600 border-blue-600 text-white"
-                  : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
+                  : "bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
               }`}
             >
               {r}
@@ -233,7 +247,7 @@ export default function PriceChart({
           ))}
         </div>
       </div>
-      <div ref={chartContainerRef} className="w-full h-[360px]" />
+      <div ref={chartContainerRef} className="w-full h-[420px]" />
     </div>
   )
 }

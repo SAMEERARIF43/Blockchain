@@ -43,6 +43,7 @@ const baseCandle = (overrides: Partial<{
   close: 102,
   volume: 1000,
   sma20: 101,
+  sma50: null,
   ...overrides,
 })
 
@@ -169,7 +170,7 @@ describe("mapCandles / mapVolume / mapSMA", () => {
   })
 
   it("maps SMA20 excluding null values", () => {
-    const data = mapSMA(candles)
+    const data = mapSMA(candles, "sma20")
     expect(data).toHaveLength(2) // third candle has sma20 null
     expect(data[0].time).toBe("2026-01-20")
     expect(data[0].value).toBe(101)
@@ -190,7 +191,6 @@ describe("PriceChart range buttons", () => {
         candles={[baseCandle()]}
         signals={[]}
         range="3M"
-        includeMa={true}
         onRangeChange={onRangeChange}
       />,
     )
@@ -208,7 +208,6 @@ describe("PriceChart range buttons", () => {
         candles={[baseCandle()]}
         signals={[]}
         range="6M"
-        includeMa={true}
       />,
     )
     expect(screen.getByText("6M")).toHaveClass("bg-blue-600")
@@ -222,7 +221,6 @@ describe("PriceChart range buttons", () => {
         candles={[]}
         signals={[]}
         range="3M"
-        includeMa={true}
       />,
     )
     expect(screen.getByText("OGDC")).toBeInTheDocument()

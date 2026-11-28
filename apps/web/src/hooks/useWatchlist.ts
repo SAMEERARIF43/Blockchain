@@ -8,7 +8,7 @@
 import { useState, useCallback, useEffect } from "react"
 import { loadWatchlist, saveWatchlist } from "@/lib/watchlist"
 
-const MAX_SYMBOLS = 20
+const MAX_SYMBOLS = 100
 const DEFAULT_SYMBOLS =
   typeof process !== "undefined" && process.env.NEXT_PUBLIC_DEFAULT_WATCHLIST_SYMBOLS
     ? process.env.NEXT_PUBLIC_DEFAULT_WATCHLIST_SYMBOLS

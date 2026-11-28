@@ -24,15 +24,15 @@ export default function WatchlistTabs({
 
   if (symbols.length === 0) {
     return (
-      <section className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
-        <p className="text-lg text-gray-600">Select at least one stock to begin.</p>
+      <section className="rounded-xl border border-dashed border-slate-600 bg-slate-900 p-12 text-center">
+        <p className="text-lg text-slate-400">Select at least one stock to begin.</p>
       </section>
     )
   }
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <h2 className="text-lg font-bold text-gray-900 mb-3">Your watchlist</h2>
+    <section className="rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-sm">
+      <h2 className="text-lg font-bold text-slate-100 mb-3">Your watchlist</h2>
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
         {symbols.map((symbol) => {
           const stock = stockBySymbol.get(symbol)
@@ -45,7 +45,7 @@ export default function WatchlistTabs({
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
                   isActive
                     ? "bg-blue-600 text-white shadow-sm"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-600"
                 }`}
               >
                 {symbol}
@@ -56,7 +56,7 @@ export default function WatchlistTabs({
                   e.stopPropagation()
                   remove(symbol)
                 }}
-                className="p-1 text-gray-400 hover:text-red-600"
+                className="p-1 text-slate-500 hover:text-red-400"
                 aria-label={`Remove ${symbol}`}
               >
                 ×

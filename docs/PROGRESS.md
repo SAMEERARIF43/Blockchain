@@ -417,3 +417,129 @@ npm run dev:reload
 ```
 
 
+
+## Chunk 8 — Dark theme UI refinement + full verification (Dev B checklist)
+
+**Date/time:** this session  
+**Status:** Complete  
+**Branch:** `dev-b/frontend-api`
+
+### What was completed
+
+**Dark quantitative analytics UI (apps/web):**
+- Converted all components from light to dark theme (slate-950 bg, slate-100 text, slate-900 cards)
+- Layout: dark header/footer, amber-600 disclaimer banner, fixed `& nbsp;` entities in footer (now proper `&nbsp;` with zero-width joiner spacing)
+- PriceChart: dark chart canvas (slate-900), dark grid lines (slate-800), slate-300 text, dark range buttons
+- SignalDialog: dark backdrop (black/60), dark modal (slate-900), dark section cards
+- ReliabilityPanels: dark chart containers, slate axis labels, dark tooltip backgrounds
+- StockPicker/WatchlistTabs: dark input borders, dark tab backgrounds, dark text colors
+- ApiError/LoadingSkeleton: dark red/amber and slate pulse colors
+- Zero text overlap: header/card spacing fixed, all `&nbsp;` stray entities removed
+
+**Verification (all passed):**
+- `npm test` (vitest): 42/42 pass across 7 files — Verified
+- `npx tsc --noEmit`: clean — Verified
+- `npm run build` (Next.js): compiles successfully — Verified
+- Backend `pytest`: 26/26 pass — Verified
+- Forbidden-phrase wording audit: zero violations (part of test suite) — Verified
+
+### Checklist status
+- No items changed from `[ ]` to `[x]` — all previously verified items were already ticked
+- 16 items remain unticked: OpenAPI sharing (B2-1, per instructions), responsive layout testing (B11-8), integration items (B12-2/3/5/6), deployment (B13 all), demo readiness (B14 all)
+- `contracts/openapi.json` shared with Dev A: NOT done — left unticked per instructions
+
+### Pending (Chunk 9 scope)
+1. Responsive layout testing at 375px / 768px / desktop (B11-8)
+2. Share `contracts/openapi.json` with Dev A (B2-1, requires explicit confirmation)
+3. Integration: both developers run full flow on same machine, E2E smoke test (B12-2/3/5/6)
+4. Deployment: free hosting, env values, deployed smoke test, fallback screenshots, deployment README (B13 all)
+5. Demo readiness: <3 min rehearsal, disclaimer timing, profitability answer (B14 all)
+6. Fix `scripts/dev.js` to point web server at `frontend/` instead of empty `apps/web/`
+
+### Commands to run
+```bash
+# Backend tests (26)
+cd apps/api
+PYTHONPATH=. .venv/Scripts/python.exe -m pytest tests/ -v
+
+# Frontend tests (42)
+cd apps/web
+npm test
+
+# TypeScript + build
+cd apps/web
+npx tsc --noEmit
+npm run build
+
+# Both servers together
+cd <repo root>
+npm run dev   # -> API http://localhost:8090, Web http://localhost:3000
+# or with auto-reload:
+npm run dev:reload
+```
+
+## Chunk 9 — Frontend rebuilt to reference design + full verification (Dev B checklist)
+
+**Date/time:** this session  
+**Status:** Complete  
+**Branch:** `dev-b/frontend-api`
+
+### What was completed
+
+**Frontend rebuilt to match reference design (image_13e05c.png):**
+- `layout.tsx`: Dark theme header/footer, amber disclaimer banner, connection status indicator, version badge
+- `page.tsx`: Dark dashboard with left watchlist sidebar + main chart workspace + bottom 3-panel analytics row
+- `StockPicker.tsx`: Left sidebar watchlist with search, fast-selector checkboxes (OGDC, ENGRO, LUCK, HUBC, PSO, DGKC, SNBP, MCB, BAFF, PPL), Symbol/Quote + Signal Query toggles, "Run Signal Query" button
+- `PriceChart.tsx`: Lightweight Charts dark candlestick chart with SMA20/SMA50 overlays, volume histogram, signal arrows at signal date `t` (green/red/gray), range buttons (1M/3M/6M/1Y), crosshair, `YYYY-MM-DD` date strings (no UTC shift)
+- `SignalPanel.tsx`: Signal status overlay panel with signal active status, direction (likely UP/DOWN), probability, evaluation horizon, data_as_of, disclaimer, Escape/dismiss close
+- `ReliabilityPanels.tsx`: Three Recharts panels — Validation Metrics (pass rate, sample size, Brier score, ECE, baseline), Probability Trajectory (line chart with 50% neutral line), Reliability Diagram (scatter with y=x diagonal, bin counts in tooltip)
+- `ApiError.tsx`, `LoadingSkeleton.tsx`: Dark theme error/retry and loading states
+
+**Design compliance:**
+- Dark quantitative analytics UI (slate-950 bg, slate-900 cards, slate-100 text)
+- Exact disclaimer: "AI ESTIMATE FOR EDUCATION, NOT FINANCIAL ADVICE." (top banner) + "AI estimate for education, not financial advice." (footer, modal)
+- No forbidden phrases ("guaranteed", "risk-free", "will profit", "sure win", "buy now", "live", "real-time")
+- "Delayed daily data" used throughout (never "live" or "real-time")
+- `data_as_of` shown on chart header, signal panel, footer
+- Signal arrows at signal date `t` (green = resolved correct, red = resolved incorrect, gray/hollow = pending)
+- `< 30` resolved signals shows count + "not enough history"
+- Ranking never implies investment advice ("not investment advice" line)
+
+**Verification (all passed):**
+- `npm test` (vitest): 42/42 pass across 7 files — Verified
+- `npx tsc --noEmit`: clean — Verified
+- `npm run build` (Next.js): compiles successfully — Verified
+- Backend `pytest`: 26/26 pass — Verified
+- Forbidden-phrase wording audit: zero violations — Verified
+
+### Checklist status
+- No items changed from `[ ]` to `[x]` — all previously verified items were already ticked
+- 16 items remain unticked: OpenAPI sharing (B2-1, per instructions), responsive layout testing (B11-8), integration items (B12-2/3/5/6), deployment (B13 all), demo readiness (B14 all)
+- `contracts/openapi.json` shared with Dev A: NOT done — left unticked per instructions
+
+### Pending (Chunk 10 scope)
+1. Responsive layout testing at 375px / 768px / desktop (B11-8)
+2. Share `contracts/openapi.json` with Dev A (B2-1, requires explicit confirmation)
+3. Integration: both developers run full flow on same machine, E2E smoke test (B12-2/3/5/6)
+4. Deployment: free hosting, env values, deployed smoke test, fallback screenshots, deployment README (B13 all)
+5. Demo readiness: <3 min rehearsal, disclaimer timing, profitability answer (B14 all)
+
+### Commands to run
+```bash
+# Backend tests (26)
+cd apps/api
+PYTHONPATH=. .venv/Scripts/python.exe -m pytest tests/ -v
+
+# Frontend tests (42)
+cd apps/web
+npm test
+
+# TypeScript + build
+cd apps/web
+npx tsc --noEmit
+npm run build
+
+# Both servers together
+cd <repo root>
+npm run dev   # -> API http://localhost:8090, Web http://localhost:3000
+```

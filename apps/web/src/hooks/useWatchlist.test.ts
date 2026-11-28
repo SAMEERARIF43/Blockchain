@@ -90,19 +90,23 @@ describe("useWatchlist", () => {
     act(() => {
       result.current.clear()
     })
-    // Add 20 symbols
-    const many = [
-      "OGDC", "HBL", "LUCK", "ENGRO", "PSO", "HUBC", "MCB", "BAFL", "NBP", "FBL",
-      "BOP", "KAPCO", "DGKC", "SNGP", "PPL", "SYM1", "SYM2", "SYM3", "SYM4", "SYM5",
-    ]
+    // Add 99 symbols (canAdd should still be true)
+    const many = Array.from({ length: 99 }, (_, i) => `SYM${i + 1}`)
     many.forEach((s) => act(() => result.current.add(s)))
-    expect(result.current.canAdd).toBe(false)
-    // 21st should be rejected
+    expect(result.current.canAdd).toBe(true)
+    expect(result.current.symbols.length).toBe(99)
+    // 100th symbol fills the limit
     act(() => {
-      result.current.add("SYM6")
+      result.current.add("SYM100")
     })
-    expect(result.current.error).toContain("Maximum 20 stocks")
-    expect(result.current.symbols.length).toBe(20)
+    expect(result.current.canAdd).toBe(false)
+    expect(result.current.symbols.length).toBe(100)
+    // 101st should be rejected
+    act(() => {
+      result.current.add("SYM101")
+    })
+    expect(result.current.error).toContain("Maximum 100 stocks")
+    expect(result.current.symbols.length).toBe(100)
   })
 
   it("persists to localStorage and survives reload", () => {

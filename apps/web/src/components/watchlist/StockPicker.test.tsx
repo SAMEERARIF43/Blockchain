@@ -37,9 +37,12 @@ vi.stubGlobal("process", {
   },
 })
 
+const onSelectSymbol = vi.fn()
+
 describe("StockPicker", () => {
   beforeEach(() => {
     localStorageMock.clear()
+    onSelectSymbol.mockClear()
   })
 
   afterEach(() => {
@@ -47,13 +50,16 @@ describe("StockPicker", () => {
   })
 
   it("renders the stock list with checkboxes", () => {
-    render(<StockPicker stocks={stocks} />)
-    expect(screen.getByText("OGDC")).toBeInTheDocument()
-    expect(screen.getByText("ENGRO")).toBeInTheDocument()
+    render(<StockPicker stocks={stocks} onSelectSymbol={onSelectSymbol} />)
+    // OGDC appears in both fast selector and stock list; check stock list checkbox
+    const ogdcCheckbox = document.getElementById("stock-OGDC")
+    const engroCheckbox = document.getElementById("stock-ENGRO")
+    expect(ogdcCheckbox).not.toBeNull()
+    expect(engroCheckbox).not.toBeNull()
   })
 
   it("adds a stock when checkbox is checked", () => {
-    render(<StockPicker stocks={stocks} />)
+    render(<StockPicker stocks={stocks} onSelectSymbol={onSelectSymbol} />)
     // ENGRO is not in defaults, so starts unchecked
     const checkbox = document.getElementById("stock-ENGRO") as HTMLInputElement
     expect(checkbox).not.toBeChecked()
@@ -62,7 +68,7 @@ describe("StockPicker", () => {
   })
 
   it("removes a stock when checkbox is unchecked", () => {
-    render(<StockPicker stocks={stocks} />)
+    render(<StockPicker stocks={stocks} onSelectSymbol={onSelectSymbol} />)
     // OGDC starts checked (default)
     const checkbox = document.getElementById("stock-OGDC") as HTMLInputElement
     expect(checkbox).toBeChecked()
@@ -71,10 +77,13 @@ describe("StockPicker", () => {
   })
 
   it("search filter works", () => {
-    render(<StockPicker stocks={stocks} />)
-    const input = screen.getByLabelText("Search stocks")
+    render(<StockPicker stocks={stocks} onSelectSymbol={onSelectSymbol} />)
+    const input = screen.getByPlaceholderText("Search 150+ PSX equities...")
     fireEvent.change(input, { target: { value: "ENGRO" } })
-    expect(screen.getByText("ENGRO")).toBeInTheDocument()
-    expect(screen.queryByText("OGDC")).not.toBeInTheDocument()
+    // After filtering, only ENGRO stock row should remain (OGDC row hidden)
+    const engroRow = document.getElementById("stock-ENGRO")
+    const ogdcRow = document.getElementById("stock-OGDC")
+    expect(engroRow).not.toBeNull()
+    expect(ogdcRow).toBeNull()
   })
 })

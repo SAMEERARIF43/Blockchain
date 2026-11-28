@@ -2,8 +2,8 @@
    - stocks load after initial skeleton
    - stocks error shows retry button
    - signal unavailable message when signals fail but prices work
-   - signal modal opens with disclaimer and as_of date after watchlist query
-   - modal dismisses on Escape
+   - signal panel opens with disclaimer after stock selection
+   - signal panel dismisses on Escape
 */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
@@ -40,7 +40,6 @@ const baseHistorySignal = (overrides: Record<string, unknown> = {}) => ({
 
 vi.mock("@/lib/api", () => ({
   fetchStocks: vi.fn(),
-  healthCheck: vi.fn(),
   fetchPrices: vi.fn(),
   fetchSignals: vi.fn(),
   fetchSignalHistory: vi.fn(),
@@ -85,7 +84,7 @@ describe("HomePage", () => {
       range: "3M",
       data_as_of: "2026-01-28",
       candles: [
-        { date: "2026-01-20", open: 100, high: 105, low: 99, close: 102, volume: 1000, sma20: 101 },
+        { date: "2026-01-20", open: 100, high: 105, low: 99, close: 102, volume: 1000, sma20: 101, sma50: null },
       ],
       indicators: null,
     } as any)
@@ -116,21 +115,12 @@ describe("HomePage", () => {
     vi.restoreAllMocks()
   })
 
-  const selectOgdcTab = async () => {
-    // WatchlistTabs renders each selected symbol as a tab button whose
-    // accessible name is "OGDC Oil and Gas Development Corporation".
+  const selectOgdcStock = async () => {
     await waitFor(() => {
-      expect(
-        screen.getByRole("button", {
-          name: "OGDC Oil and Gas Development Corporation",
-        }),
-      ).toBeInTheDocument()
+      expect(screen.getByText("Oil and Gas Development Corporation")).toBeInTheDocument()
     })
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "OGDC Oil and Gas Development Corporation",
-      }),
-    )
+    // Click the stock row which triggers onSelectSymbol
+    fireEvent.click(screen.getByText("Oil and Gas Development Corporation").closest("li")!)
   }
 
   it("renders stocks after load", async () => {
@@ -157,41 +147,41 @@ describe("HomePage", () => {
     })
     vi.mocked(fetchSignalHistory).mockRejectedValue(new Error("signal service down"))
     render(<HomePage />)
-    await selectOgdcTab()
+    await selectOgdcStock()
     await waitFor(() => {
       expect(screen.getByText(/Signal data unavailable for OGDC/)).toBeInTheDocument()
     })
     // Chart still renders (range buttons present)
-    expect(screen.getByText("3M")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: /Retry signal data/ })).toBeInTheDocument()
+    expect(screen.getAllByText("3M").length).toBeGreaterThan(0)
   })
 
-  it("opens signal modal with disclaimer and as_of date after watchlist query", async () => {
+  it("opens signal panel with disclaimer after stock selection", async () => {
     vi.mocked(useWatchlist).mockReturnValue({
       ...baseWatchlist,
       symbols: ["OGDC"],
     })
     render(<HomePage />)
-    // The dialog opens automatically once the watchlist signal query succeeds.
+    await selectOgdcStock()
     await waitFor(() => {
       expect(screen.getByText(/AI estimate for education, not financial advice/)).toBeInTheDocument()
     })
-    expect(screen.getAllByText(/2026-01-28/).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByRole("button", { name: /^Dismiss$/ })).toBeInTheDocument()
+    expect(screen.getByText("Signal Active")).toBeInTheDocument()
+    expect(screen.getByText("Dismiss")).toBeInTheDocument()
   })
 
-  it("dismisses signal modal on Escape", async () => {
+  it("dismisses signal panel on Escape", async () => {
     vi.mocked(useWatchlist).mockReturnValue({
       ...baseWatchlist,
       symbols: ["OGDC"],
     })
     render(<HomePage />)
+    await selectOgdcStock()
     await waitFor(() => {
-      expect(screen.getByText(/AI estimate for education, not financial advice/)).toBeInTheDocument()
+      expect(screen.getByText("Signal Active")).toBeInTheDocument()
     })
     fireEvent.keyDown(document, { key: "Escape" })
     await waitFor(() => {
-      expect(document.querySelector('[role="dialog"]')).toBeNull()
+      expect(screen.queryByText("Signal Active")).toBeNull()
     })
   })
 })

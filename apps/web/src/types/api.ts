@@ -22,6 +22,7 @@ export interface Candle {
   close: number
   volume: number
   sma20: number | null
+  sma50: number | null
 }
 
 export interface PriceResponse {

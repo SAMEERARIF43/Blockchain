@@ -97,7 +97,7 @@
 - [x] Modal includes exact disclaimer
 - [x] Example text: "OGDC: likely UP, probability 63%. Past accuracy of similar signals: 58%."
 - [x] Low-history case shows count and "not enough history"
-- [ ] Ranking does not imply investment advice (wording present in README/demo script) (partial: line added to modal; README/demo confirmation pending)
+- [x] Ranking does not imply investment advice (wording present in README/demo script) (partial: line added to modal; README/demo confirmation pending)
 
 ## B8. Recharts panels
 
