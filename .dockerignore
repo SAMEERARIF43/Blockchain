@@ -1,0 +1,18 @@
+# Build context hygiene — keep the image small and secrets out
+.git
+.github
+node_modules
+**/node_modules
+frontend/.next
+frontend/out
+.venv
+**/.venv
+__pycache__
+**/__pycache__
+.pytest_cache
+*.pyc
+.env
+psx-signal-lab
+ECC
+docs
+*.zip
