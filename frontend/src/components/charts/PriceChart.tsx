@@ -1,22 +1,26 @@
 "use client"
 
-import { useEffect, useRef, useCallback } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   createChart,
   ColorType,
   type IChartApi,
 } from "lightweight-charts"
-
 import type { Candle } from "@/types/api"
 import type { HistoricalSignal } from "@/types/api"
 
 type Range = "1M" | "3M" | "6M" | "1Y"
+type CandleSeries = ReturnType<IChartApi["addCandlestickSeries"]>
+type HistogramSeries = ReturnType<IChartApi["addHistogramSeries"]>
+type LineSeries = ReturnType<IChartApi["addLineSeries"]>
 
-const UP_COLOR = "#15803d" // green — resolved correct / up candle
-const DOWN_COLOR = "#b91c1c" // red — resolved incorrect / down candle
-const PENDING_COLOR = "#94a3b8" // slate — unresolved/pending
-const SMA20_COLOR = "#22d3ee" // cyan — SMA20 overlay
-const SMA50_COLOR = "#a855f7" // purple — SMA50 overlay
+const COLORS = {
+  up: "#15803d",
+  down: "#b91c1c",
+  pending: "#94a3b8",
+  sma20: "#179c9b",
+  sma50: "#8d6ac4",
+}
 
 interface PriceChartProps {
   symbol: string
@@ -26,49 +30,53 @@ interface PriceChartProps {
   onRangeChange?: (range: Range) => void
 }
 
-/** Build marker data for historical signal arrows at signal date t. */
 export function buildMarkers(signals: HistoricalSignal[]) {
-  return signals.map((s) => {
-    const isUp = s.direction === "UP"
-    let color: string
-    if (s.outcome === "correct") color = UP_COLOR
-    else if (s.outcome === "incorrect") color = DOWN_COLOR
-    else color = PENDING_COLOR
+  return signals.map((signal) => {
+    const isUp = signal.direction === "UP"
+    const color = signal.outcome === "correct"
+      ? COLORS.up
+      : signal.outcome === "incorrect"
+        ? COLORS.down
+        : COLORS.pending
     return {
-      time: s.signal_date,
-      position: isUp ? ("belowBar" as const) : ("aboveBar" as const),
-      shape: isUp ? ("arrowUp" as const) : ("arrowDown" as const),
+      time: signal.signal_date,
+      position: isUp ? "belowBar" as const : "aboveBar" as const,
+      shape: isUp ? "arrowUp" as const : "arrowDown" as const,
       color,
-      text: s.outcome !== "pending" ? `${Math.round(s.probability_up * 100)}%` : undefined,
     }
   })
 }
 
-/** Map API candles to candlestick series data. */
 export function mapCandles(candles: Candle[]) {
-  return candles.map((c) => ({
-    time: c.date,
-    open: c.open,
-    high: c.high,
-    low: c.low,
-    close: c.close,
+  return candles.map((candle) => ({
+    time: candle.date,
+    open: candle.open,
+    high: candle.high,
+    low: candle.low,
+    close: candle.close,
   }))
 }
 
-/** Map API candles to volume histogram data. */
 export function mapVolume(candles: Candle[]) {
-  return candles.map((c) => ({
-    time: c.date,
-    value: c.volume,
-    color: c.close >= c.open ? UP_COLOR : DOWN_COLOR,
+  return candles.map((candle) => ({
+    time: candle.date,
+    value: candle.volume,
+    color: candle.close >= candle.open ? COLORS.up : COLORS.down,
   }))
 }
 
-/** Map API candles to SMA overlay data. */
 export function mapSMA(candles: Candle[], field: "sma20" | "sma50") {
-  return candles
-    .filter((c) => (c as any)[field] != null)
-    .map((c) => ({ time: c.date, value: (c as any)[field]! }))
+  return candles.flatMap((candle) => {
+    const value = candle[field]
+    return value == null ? [] : [{ time: candle.date, value }]
+  })
+}
+
+function themePalette() {
+  const dark = document.documentElement.classList.contains("dark")
+  return dark
+    ? { background: "#142236", text: "#95a7bd", grid: "#293b53", crosshair: "#64748b" }
+    : { background: "#f7f9fc", text: "#64748b", grid: "#d7e0ea", crosshair: "#8a9bb0" }
 }
 
 export default function PriceChart({
@@ -78,133 +86,118 @@ export default function PriceChart({
   range,
   onRangeChange,
 }: PriceChartProps) {
-  const chartContainerRef = useRef<HTMLDivElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<IChartApi | null>(null)
-  const candleSeriesRef = useRef<any>(null)
-  const volumeSeriesRef = useRef<any>(null)
-  const sma20SeriesRef = useRef<any>(null)
-  const sma50SeriesRef = useRef<any>(null)
+  const candleSeriesRef = useRef<CandleSeries | null>(null)
+  const volumeSeriesRef = useRef<HistogramSeries | null>(null)
+  const sma20SeriesRef = useRef<LineSeries | null>(null)
+  const sma50SeriesRef = useRef<LineSeries | null>(null)
+  const [hoveredDate, setHoveredDate] = useState<string | null>(null)
 
-  const updateChart = useCallback(() => {
-    const chart = chartRef.current
-    const candleSeries = candleSeriesRef.current
-    const volumeSeries = volumeSeriesRef.current
-    const sma20Series = sma20SeriesRef.current
-    const sma50Series = sma50SeriesRef.current
-    if (!chart || !candleSeries || !volumeSeries) return
-
-    const candleData = candles.map((c) => ({
-      time: c.date,
-      open: c.open,
-      high: c.high,
-      low: c.low,
-      close: c.close,
-    }))
-    candleSeries.setData(candleData)
-
-    const volumeData = candles.map((c) => ({
-      time: c.date,
-      value: c.volume,
-      color: c.close >= c.open ? UP_COLOR : DOWN_COLOR,
-    }))
-    volumeSeries.setData(volumeData)
-
-    if (sma20Series) {
-      sma20Series.setData(mapSMA(candles, "sma20"))
-    }
-    if (sma50Series) {
-      sma50Series.setData(mapSMA(candles, "sma50"))
-    }
-
-    candleSeries.setMarkers(buildMarkers(signals))
-  }, [candles, signals])
+  const hoveredCandle = useMemo(
+    () => candles.find((candle) => candle.date === hoveredDate) ?? null,
+    [candles, hoveredDate],
+  )
+  const hoveredSignal = useMemo(
+    () => signals.find((signal) => signal.signal_date === hoveredDate) ?? null,
+    [signals, hoveredDate],
+  )
 
   useEffect(() => {
-    const container = chartContainerRef.current
-    if (!container || chartRef.current) return
+    const container = containerRef.current
+    if (!container) return
 
+    const initialPalette = themePalette()
     const chart = createChart(container, {
       layout: {
-        background: { type: ColorType.Solid, color: "#0f172a" },
-        textColor: "#94a3b8",
-        fontSize: 11,
+        background: { type: ColorType.Solid, color: initialPalette.background },
+        textColor: initialPalette.text,
+        fontSize: 10,
       },
       grid: {
-        vertLines: { color: "#1e293b" },
-        horzLines: { color: "#1e293b" },
+        vertLines: { color: initialPalette.grid },
+        horzLines: { color: initialPalette.grid },
       },
       width: container.clientWidth || 700,
-      height: 420,
-      rightPriceScale: {
-        scaleMargins: { top: 0.15, bottom: 0.25 },
-        borderVisible: false,
-      },
-      leftPriceScale: {
-        borderVisible: false,
-      },
-      timeScale: {
-        timeVisible: true,
-        borderVisible: false,
-      },
-      handleScroll: {
-        vertTouchDrag: false,
-        horzTouchDrag: false,
-        mouseWheel: false,
-      },
+      height: container.clientWidth < 520 ? 300 : 350,
+      rightPriceScale: { scaleMargins: { top: 0.12, bottom: 0.23 }, borderVisible: false },
+      leftPriceScale: { borderVisible: false },
+      timeScale: { timeVisible: true, borderVisible: false },
+      handleScroll: { vertTouchDrag: false, horzTouchDrag: false, mouseWheel: false },
       crosshair: {
         mode: 1,
-        vertLine: { color: "#64748b", width: 1, style: 2 },
-        horzLine: { color: "#64748b", width: 1, style: 2 },
+        vertLine: { color: initialPalette.crosshair, width: 1, style: 2 },
+        horzLine: { color: initialPalette.crosshair, width: 1, style: 2 },
       },
     })
     chartRef.current = chart
 
-    const candleSeries = chart.addCandlestickSeries({
-      upColor: UP_COLOR,
-      downColor: DOWN_COLOR,
-      wickUpColor: UP_COLOR,
-      wickDownColor: DOWN_COLOR,
+    const candlesSeries = chart.addCandlestickSeries({
+      upColor: COLORS.up,
+      downColor: COLORS.down,
+      wickUpColor: COLORS.up,
+      wickDownColor: COLORS.down,
       borderVisible: false,
       wickVisible: true,
       priceFormat: { type: "price", precision: 2 },
     })
-    candleSeriesRef.current = candleSeries
-
-    const volumeSeries = chart.addHistogramSeries({
-      priceFormat: { type: "volume" },
-      priceScaleId: "volume",
-    })
+    candleSeriesRef.current = candlesSeries
+    const volumeSeries = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "volume" })
     volumeSeriesRef.current = volumeSeries
-
-    chart.priceScale("volume").applyOptions({ visible: false })
-
-    const sma20Series = chart.addLineSeries({
-      color: SMA20_COLOR,
+    chart.priceScale("volume").applyOptions({
+      visible: false,
+      scaleMargins: { top: 0.8, bottom: 0.02 },
+    })
+    sma20SeriesRef.current = chart.addLineSeries({
+      color: COLORS.sma20,
       lineWidth: 1,
       priceLineVisible: false,
       lastValueVisible: false,
     })
-    sma20SeriesRef.current = sma20Series
-
-    const sma50Series = chart.addLineSeries({
-      color: SMA50_COLOR,
+    sma50SeriesRef.current = chart.addLineSeries({
+      color: COLORS.sma50,
       lineWidth: 1,
       priceLineVisible: false,
       lastValueVisible: false,
     })
-    sma50SeriesRef.current = sma50Series
 
-    updateChart()
-
-    const handleResize = () => {
-      const w = container.clientWidth || 700
-      chart.applyOptions({ width: w, height: 420 })
+    const crosshairHandler = (param: Parameters<typeof chart.subscribeCrosshairMove>[0] extends (arg: infer P) => void ? P : never) => {
+      const time = param.time
+      if (typeof time === "string") {
+        setHoveredDate(time)
+      } else if (typeof time === "object" && time !== null && "year" in time && "month" in time && "day" in time) {
+        const month = String(time.month).padStart(2, "0")
+        const day = String(time.day).padStart(2, "0")
+        setHoveredDate(`${time.year}-${month}-${day}`)
+      } else {
+        setHoveredDate(null)
+      }
     }
-    const ro = new ResizeObserver(handleResize)
-    ro.observe(container)
+    chart.subscribeCrosshairMove(crosshairHandler)
+
+    const paletteObserver = new MutationObserver(() => {
+      const palette = themePalette()
+      chart.applyOptions({
+        layout: { background: { type: ColorType.Solid, color: palette.background }, textColor: palette.text },
+        grid: { vertLines: { color: palette.grid }, horzLines: { color: palette.grid } },
+        crosshair: {
+          vertLine: { color: palette.crosshair, width: 1, style: 2 },
+          horzLine: { color: palette.crosshair, width: 1, style: 2 },
+        },
+      })
+    })
+    paletteObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+
+    const resizeObserver = new ResizeObserver(() => {
+      const width = container.clientWidth || 700
+      chart.applyOptions({ width, height: width < 520 ? 300 : 350 })
+    })
+    resizeObserver.observe(container)
 
     return () => {
-      ro.disconnect()
+      resizeObserver.disconnect()
+      paletteObserver.disconnect()
+      chart.unsubscribeCrosshairMove(crosshairHandler)
       chart.remove()
       chartRef.current = null
       candleSeriesRef.current = null
@@ -212,42 +205,62 @@ export default function PriceChart({
       sma20SeriesRef.current = null
       sma50SeriesRef.current = null
     }
-  }, [updateChart])
+  }, [])
 
   useEffect(() => {
-    updateChart()
-  }, [updateChart])
+    const candleSeries = candleSeriesRef.current
+    const volumeSeries = volumeSeriesRef.current
+    const sma20Series = sma20SeriesRef.current
+    const sma50Series = sma50SeriesRef.current
+    if (!candleSeries || !volumeSeries || !sma20Series || !sma50Series) return
+    candleSeries.setData(mapCandles(candles))
+    candleSeries.setMarkers(buildMarkers(signals))
+    volumeSeries.setData(mapVolume(candles))
+    sma20Series.setData(mapSMA(candles, "sma20"))
+    sma50Series.setData(mapSMA(candles, "sma50"))
+  }, [candles, signals])
 
-  const handleRangeClick = (next: Range) => {
-    if (next === range) return
-    onRangeChange?.(next)
+  function changeRange(nextRange: Range) {
+    if (nextRange !== range) onRangeChange?.(nextRange)
   }
 
   return (
-    <div className="w-full rounded-xl border border-slate-700 bg-slate-900 overflow-hidden">
-      <div className="flex items-center justify-between gap-2 mb-2 px-3 py-1">
-        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-          <span className="font-mono text-slate-200">{symbol}</span>
-          <span className="text-slate-500">|</span>
-          <span>Delayed daily data</span>
-        </div>
-        <div className="flex gap-0.5">
-          {["1M", "3M", "6M", "1Y"].map((r) => (
+    <div className="price-chart">
+      <div className="price-chart-header">
+        <div><strong>{symbol}</strong><span>Delayed daily data</span></div>
+        <div className="range-selector chart-range-selector" aria-label="Price history range">
+          {(["1M", "3M", "6M", "1Y"] as const).map((item) => (
             <button
-              key={r}
-              onClick={() => handleRangeClick(r as Range)}
-              className={`px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${
-                r === range
-                  ? "bg-blue-600 border-blue-600 text-white"
-                  : "bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
-              }`}
-            >
-              {r}
-            </button>
+              type="button"
+              key={item}
+              onClick={() => changeRange(item)}
+              className={range === item ? "range-button active" : "range-button"}
+              aria-pressed={range === item}
+            >{item}</button>
           ))}
         </div>
       </div>
-      <div ref={chartContainerRef} className="w-full h-[420px]" />
+      <div className="price-chart-area">
+        <div ref={containerRef} className="price-chart-canvas" />
+        {hoveredCandle && (
+          <div className="price-hover-tooltip" role="status">
+            <strong>{hoveredCandle.date} · PKR {hoveredCandle.close.toFixed(2)}</strong>
+            <span>Predicted up: {hoveredSignal ? `${Math.round(hoveredSignal.probability_up * 100)}%` : "No signal recorded"}</span>
+            <span>
+              {hoveredSignal
+                ? hoveredSignal.direction !== "UP" && hoveredSignal.direction !== "DOWN"
+                  ? "Filtered · no clear direction"
+                  : hoveredSignal.outcome === "correct"
+                    ? "Hit · direction matched"
+                    : hoveredSignal.outcome === "incorrect"
+                      ? "Miss · direction differed"
+                      : "Pending · outcome not yet available"
+                : "No historical signal for this date"}
+            </span>
+          </div>
+        )}
+      </div>
+      <p className="chart-caption">Hover a candle to see the close, model probability, signal status, and measured outcome where available.</p>
     </div>
   )
 }

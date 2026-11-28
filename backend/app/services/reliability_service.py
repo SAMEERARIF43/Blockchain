@@ -1,7 +1,7 @@
 """Reliability service — hit rate and calibration metrics per symbol."""
 
-from app.repositories.fixture_repo import get_reliability, get_data_as_of
-from app.schemas.reliability import ReliabilityResponse
+from backend.app.repositories.fixture_repo import get_reliability, get_data_as_of
+from backend.app.schemas.reliability import ReliabilityResponse
 
 MIN_SAMPLE_FOR_HIT_RATE = 30
 

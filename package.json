@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "node scripts/dev.js",
-    "dev:api": "cd backend && .venv/Scripts/activate 2>/dev/null || source .venv/bin/activate 2>/dev/null || true; uvicorn app.main:app --port 8090",
-    "dev:reload": "cd backend && .venv/Scripts/activate 2>/dev/null || source .venv/bin/activate 2>/dev/null || true; uvicorn app.main:app --reload --port 8090",
+    "dev:api": "python -m uvicorn backend.app.main:app --port 8090",
+    "dev:reload": "python -m uvicorn backend.app.main:app --reload --port 8090",
     "dev:web": "cd frontend && npm run dev"
   },
   "devDependencies": {}

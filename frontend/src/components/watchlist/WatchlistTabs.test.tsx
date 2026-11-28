@@ -30,7 +30,7 @@ describe("WatchlistTabs", () => {
       clear: vi.fn(),
       canAdd: true,
       count: 0,
-    } as any)
+    } satisfies ReturnType<typeof useWatchlist>)
 
     render(
       <WatchlistTabs stocks={stocks} onSelectSymbol={vi.fn()} activeSymbol={null} />
@@ -48,7 +48,7 @@ describe("WatchlistTabs", () => {
       clear: vi.fn(),
       canAdd: true,
       count: 1,
-    } as any)
+    } satisfies ReturnType<typeof useWatchlist>)
 
     const onSelect = vi.fn()
     render(

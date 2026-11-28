@@ -1,18 +1,12 @@
-/* LoadingSkeleton — simple animated placeholder while stocks load.
-   Dev B owns this.
-*/
-
-export default function LoadingSkeleton({
-  className,
-}: {
-  className?: string
-}) {
+export default function LoadingSkeleton() {
   return (
-    <div className={`flex flex-col gap-4 p-6 ${className ?? ""}`}>
-      <div className="h-8 w-3/4 bg-slate-700 rounded animate-pulse" />
-      <div className="h-6 w-full bg-slate-700 rounded animate-pulse" />
-      <div className="h-6 w-2/3 bg-slate-700 rounded animate-pulse" />
-      <div className="h-6 w-1/2 bg-slate-700 rounded animate-pulse" />
+    <div className="skeleton-grid" role="status" aria-label="Loading PSX Signal Lab">
+      <div className="skeleton-block skeleton-tall" />
+      <div className="skeleton-stack">
+        <div className="skeleton-block" />
+        <div className="skeleton-block skeleton-tall" />
+        <div className="skeleton-block" />
+      </div>
     </div>
   )
 }

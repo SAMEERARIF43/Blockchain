@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import stocks, prices, signals
+from backend.app.api.routes import stocks, prices, signals
 
 app = FastAPI(title="PSX Signal Lab API", version="0.1.0")
 

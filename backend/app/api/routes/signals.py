@@ -1,10 +1,10 @@
 """Signal routes — POST /api/v1/signals/query, GET /api/v1/signals/{symbol}/history, GET /api/v1/signals/{symbol}/reliability"""
 
 from fastapi import APIRouter, Path, Query, HTTPException, Body
-from app.services.signal_service import query_signals, get_signal_history
-from app.services.reliability_service import get_reliability_for_symbol
-from app.schemas.signal import SignalsQueryRequest
-from app.repositories.fixture_repo import get_stocks
+from backend.app.services.signal_service import query_signals, get_signal_history
+from backend.app.services.reliability_service import get_reliability_for_symbol
+from backend.app.schemas.signal import SignalsQueryRequest
+from backend.app.repositories.fixture_repo import get_stocks
 
 router = APIRouter()
 

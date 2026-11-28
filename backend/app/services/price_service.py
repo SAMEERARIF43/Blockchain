@@ -3,8 +3,8 @@
 from datetime import date, timedelta
 from typing import List, Optional
 
-from app.repositories.fixture_repo import get_prices, get_data_as_of
-from app.schemas.price import Candle, PriceResponse
+from backend.app.repositories.fixture_repo import get_prices, get_data_as_of
+from backend.app.schemas.price import Candle, PriceResponse
 
 # Calendar-day lookback per range button
 RANGE_DAYS = {
@@ -43,6 +43,7 @@ async def get_price_history(
             close=c["close"],
             volume=c["volume"],
             sma20=c.get("sma20") if include_ma else None,
+            sma50=c.get("sma50") if include_ma else None,
         )
         for c in filtered
     ]
@@ -54,7 +55,12 @@ async def get_price_history(
                 {"date": c["date"], "value": c.get("sma20")}
                 for c in filtered
                 if c.get("sma20") is not None
-            ]
+            ],
+            "sma50": [
+                {"date": c["date"], "value": c.get("sma50")}
+                for c in filtered
+                if c.get("sma50") is not None
+            ],
         }
 
     return PriceResponse(

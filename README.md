@@ -17,17 +17,19 @@ Educational directional signal estimator and walk-forward backtesting lab for 15
 - `frontend/` — Next.js 14 + TypeScript + Tailwind dashboard using TradingView Lightweight Charts (dev port 3000).
 - `contracts/openapi.json` — OpenAPI contract for the fixture API (`scripts/export_openapi.py` regenerates it).
 - `fixtures/` — reproducible demo data (`scripts/generate_fixtures.py`).
-- `tests/` — regression tests for the real ML API; `backend/tests/` — tests for the fixture API.
+- `backend/tests/` — regression tests for both the real ML API and the fixture API.
 - `docs/` — implementation plan and dev checklists.
 
 ## Quickstart & Clean-Checkout Verification
 
+Run the commands below from the repository root.
+
 1. Create virtual environment and install dependencies: `pip install -r requirements.txt`
    (API-only deps for the fixture backend: `pip install -r backend/requirements.txt`)
 2. Seed SQLite offline and persist active model + serialized bundle: `python -m scripts.seed_demo`
-3. Run automated regression suite: `python -m pytest -v` (fixture API tests: `cd backend && python -m pytest tests -q`)
+3. Run the complete backend regression suite from the repository root: `python -m pytest -v`
 4. Start the real ML API: `uvicorn backend.api.main:app --reload --port 8000`
-   or the fixture API used by the frontend: `cd backend && uvicorn app.main:app --port 8090`
+   or the fixture API used by the frontend: `uvicorn backend.app.main:app --port 8090`
 5. Start the frontend: `cd frontend && npm install && npm run dev` (or `npm run dev` at repo root to start API + web together)
 6. Refresh live delayed PSX data: `python -m backend.data.ingest --source live && python -m backend.models.train_all`
 
