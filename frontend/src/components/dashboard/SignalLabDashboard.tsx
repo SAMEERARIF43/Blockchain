@@ -19,6 +19,7 @@ import ApiError from "@/components/ui/ApiError"
 import LearningGuide from "@/components/education/LearningGuide"
 import ConfidenceExplorer from "@/components/education/ConfidenceExplorer"
 import FeatureBreakdown from "@/components/education/FeatureBreakdown"
+import ChatPanel from "@/components/chat/ChatPanel"
 
 const SYMBOL_ORDER = [
   "OGDC", "HBL", "MEBL", "FFC", "LUCK", "EFERT", "MARI", "MCB",
@@ -340,6 +341,8 @@ export default function SignalLabDashboard() {
       {signalPanelOpen && activeSignal && (
         <SignalPanel signal={activeSignal} reliability={reliability} onClose={() => setSignalPanelOpen(false)} />
       )}
+
+      <ChatPanel symbols={symbols} activeSymbol={activeSymbol} />
     </main>
   )
 }

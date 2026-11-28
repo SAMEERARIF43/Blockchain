@@ -4,6 +4,7 @@
 
 import type {
   ApiError,
+  ChatResponse,
   PriceResponse,
   ReliabilityResponse,
   SignalsQueryResponse,
@@ -76,6 +77,24 @@ export async function fetchSignals(symbols: string[]): Promise<SignalsQueryRespo
     cache: "no-store",
   })
   return handleResponse<SignalsQueryResponse>(res)
+}
+
+export async function sendChat({
+  message,
+  symbols,
+  activeSymbol,
+}: {
+  message: string
+  symbols: string[]
+  activeSymbol?: string | null
+}): Promise<ChatResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, symbols, active_symbol: activeSymbol ?? null }),
+    cache: "no-store",
+  })
+  return handleResponse<ChatResponse>(res)
 }
 
 export async function fetchSignalHistory(symbol: string): Promise<{
