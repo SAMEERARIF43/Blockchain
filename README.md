@@ -2,32 +2,31 @@
 
 Educational directional signal estimator and walk-forward backtesting lab for 15 liquid Pakistan Stock Exchange (PSX / KSE-100) equities.
 
-> **Disclaimer:** PSX Signal Lab provides delayed daily statistical estimates for educational and research purposes only. Signals indicate directional likelihood (likely_up, likely_down, no_clear_direction) and **never promise profit or constitute investment advice**.
+> **Disclaimer:** PSX Signal Lab provides delayed daily statistical estimates for educational and research purposes only. Signals indicate directional likelihood (`likely_up`, `likely_down`, `no_clear_direction`) and **never promise profit or constitute investment advice**.
 
 ## Data Source & Delay Policy
 
-- **Primary source:** yfinance_psx_delayed_daily (.KA tickers on Yahoo Finance) with split-discontinuity repair and zero-volume filtering.
-- **Offline fallback:** data/fixtures/psx_fallback.csv (verified delayed daily OHLCV snapshot for all 15 watchlist symbols).
-- **Current verified snapshot (data_as_of):** 2026-11-26 (missing dates are PSX non-trading days; never forward-filled).
+- **Primary source:** `yfinance_psx_delayed_daily` (`.KA` tickers on Yahoo Finance) with automatic split-discontinuity repair and zero-volume holiday/halt filtering.
+- **Offline fallback:** `data/fixtures/psx_fallback.csv` (verified delayed daily OHLCV snapshot for all 15 watchlist symbols).
+- **Current verified snapshot (`data_as_of`):** `2026-11-26` (missing dates represent PSX non-trading days and are never forward-filled).
 
-## Quickstart (One-Command Offline Seed & API)
+## Quickstart & Clean-Checkout Verification
 
-1. Create venv and install: pip install -r requirements.txt
-2. Seed SQLite offline: python -m scripts.seed_demo
-3. Run regression tests: python -m pytest -v
-4. Start FastAPI server: uvicorn src.api.main:app --reload --port 8000
-5. Refresh live PSX data: python -m src.data.ingest --source live && python -m src.models.train_all
+1. Create virtual environment and install dependencies: `pip install -r requirements.txt`
+2. Seed SQLite offline and persist active model + serialized bundle: `python -m scripts.seed_demo`
+3. Run automated regression suite (10 tests): `python -m pytest -v`
+4. Start FastAPI backend: `uvicorn src.api.main:app --reload --port 8000`
+5. Refresh live delayed PSX data: `python -m src.data.ingest --source live && python -m src.models.train_all`
 
-## API Endpoints
+## Modeling Rules & Methodology
 
-- GET /health - Service health check
-- GET /api/v1/symbols - Active verified PSX watchlist (15 symbols)
-- POST /api/v1/signals - Latest directional signal, calibrated probability_up, and out-of-sample hit rate
-- GET /api/v1/signals?symbols=FFC,MEBL,SYS - Query-parameter variant
-- GET /api/v1/signals/{symbol}/history - Pending vs. resolved out-of-sample signals
-- GET /api/v1/metrics - Aggregate and per-symbol walk-forward metrics and calibration bins
+- **Target & Zero-Return Tie Rule:** Binary directional target `y_t = 1` if `close[t+h] / close[t] - 1 > 0` else `0` (default `h = 1`). Exact zero-return ties (`close[t+h] == close[t]`) map to class `0` (`not up / DOWN`) consistently across training, calibration, and resolution.
+- **Symbol Modeling Scope:** Each of the 15 PSX symbols is trained as an independent per-symbol model with 35 strictly causal features (27 technical/volume/calendar + 8 equal-weight PSX universe relative strength/beta/breadth features), so symbol one-hot encoding is not required.
+- **Chronological Splits & Calibration:** Purged expanding walk-forward CV with strict ordering `max(train_date) < min(cal_date) <= max(cal_date) < min(test_date)`, temporal Platt sigmoid calibration, and fixed direction thresholds (`>= 0.55` `likely_up`, `<= 0.45` `likely_down`, else `no_clear_direction`).
+- **Minimum History Rule (< 30 Resolved Signals):** In `/api/v1/signals`, if a symbol has fewer than 30 resolved out-of-sample directional signals, `past_hit_rate` is returned as `null` alongside `past_signal_count` and `history_note` (`"not enough history"`).
+- **Persisted Artifacts:** Fitted estimators, `StandardScaler` instances, and temporal Platt calibrators are serialized to `data/processed/fitted_models.joblib`, with SHA-256 checksums, split bounds, and metrics saved to `data/processed/ml_artifacts.json` and SQLite.
 
-## Model Methodology & Honest Limitations
+## Demo FAQ & Honest Limitations
 
-- **Leakage prevention:** All 27 features use strictly causal data <= t with purged walk-forward folds and temporal Platt calibration.
-- **Limitations:** Daily equity returns have low signal-to-noise ratio (typical OOS ROC-AUC ~0.49-0.55) and do not account for intraday liquidity, corporate announcements, or macro shocks.
+- **Q: Is this profitable / should I trade on these signals?**
+  **A:** No. PSX Signal Lab is an educational statistical modeling tool, not a profitable trading strategy or investment advisor. Daily equity returns have a low signal-to-noise ratio (typical out-of-sample ROC-AUC ~0.49?0.55), and historical backtests exclude real-world slippage, market impact, liquidity limits, and sudden macro/corporate events.
