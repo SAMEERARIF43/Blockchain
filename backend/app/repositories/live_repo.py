@@ -6,10 +6,13 @@ back to local SQLite at data/psx_signal_lab.db (override with PSX_DB_PATH).
 
 from __future__ import annotations
 
+import logging
 import os
 import sqlite3
 from pathlib import Path
 from typing import Any, Optional
+
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DB_PATH = Path(REPO_ROOT / "data" / "psx_signal_lab.db")
@@ -60,6 +63,12 @@ class _PgConnWrapper:
 
     def execute(self, sql: str, params: tuple[Any, ...] = ()) -> _PgCursorWrapper:
         cur = self._conn.cursor()
+        # Postgres rejects `boolean_col = 1`; the ::text cast accepts both
+        # BOOLEAN ('true') and INTEGER ('1') column types.
+        sql = sql.replace(
+            "is_active = 1",
+            "COALESCE(is_active::text, '0') IN ('1', 'true', 't', 'True', 'TRUE')",
+        )
         cur.execute(sql.replace("?", "%s"), params)
         return _PgCursorWrapper(cur)
 
@@ -90,12 +99,12 @@ def _connect() -> Optional[Any]:
             conn = psycopg2.connect(pg_url)
             conn.autocommit = True
             wrapped = _PgConnWrapper(conn)
-            if not _table_exists(wrapped, "symbols"):
-                wrapped.close()
-                return None
-            return wrapped
-        except Exception:
-            return None
+            if _table_exists(wrapped, "symbols"):
+                return wrapped
+            logger.warning("Postgres connected but 'symbols' table is missing; falling back to SQLite")
+            wrapped.close()
+        except Exception as exc:
+            logger.warning("Postgres connection failed, falling back to SQLite: %s", exc)
 
     path = _db_path()
     if not path.is_file():
