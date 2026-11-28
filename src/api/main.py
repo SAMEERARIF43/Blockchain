@@ -219,6 +219,44 @@ def symbol_history(symbol: str, limit: int = Query(60, ge=1, le=500)):
     }
 
 
+@app.get("/api/v1/prices/{symbol}")
+def symbol_prices(
+    symbol: str,
+    limit: int = Query(500, ge=1, le=5000),
+):
+    sym = symbol.strip().upper()
+    with get_connection() as conn:
+        exists = conn.execute(
+            "SELECT 1 FROM symbols WHERE symbol = ? AND is_active = 1", (sym,)
+        ).fetchone()
+        if not exists:
+            raise HTTPException(status_code=400, detail=f"Unknown symbol: {sym}")
+
+        rows = conn.execute(
+            """
+            SELECT trade_date, open, high, low, close, volume
+            FROM daily_ohlcv
+            WHERE symbol = ?
+            ORDER BY trade_date DESC
+            LIMIT ?
+            """,
+            (sym, limit),
+        ).fetchall()
+
+    candles = [
+        {
+            "time": r["trade_date"],
+            "open": r["open"],
+            "high": r["high"],
+            "low": r["low"],
+            "close": r["close"],
+            "volume": r["volume"],
+        }
+        for r in reversed(rows)
+    ]
+    return {"symbol": sym, "count": len(candles), "candles": candles}
+
+
 @app.get("/api/v1/metrics", response_model=MetricsResponse)
 def get_metrics():
     with get_connection() as conn:
