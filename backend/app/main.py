@@ -4,9 +4,11 @@ Chunk 2: fixtures + backend API routes. No training or scraping in requests.
 """
 
 import os
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import stocks, prices, signals
 
@@ -25,7 +27,12 @@ app.add_middleware(
 
 @app.get("/")
 def root():
-    """Simple JSON status for deployment smoke tests."""
+    """Serve the frontend entrypoint when built; otherwise JSON status for smoke tests."""
+    index = Path(__file__).resolve().parent.parent.parent / "frontend" / "out" / "index.html"
+    if index.is_file():
+        from fastapi.responses import FileResponse
+
+        return FileResponse(index)
     return {
         "name": "PSX Signal Lab API",
         "version": "0.1.0",
@@ -52,3 +59,10 @@ app.include_router(prices.router, prefix="/api/v1")
 app.include_router(signals.router, prefix="/api/v1")
 
 # NOTE: Dev A owns data/ML. Do not add training, scraping, or model endpoints here.
+
+# Serve the statically-exported Next.js frontend (frontend/out) on the same port.
+# Mount LAST so /api/v1/* routes always win. Missing dir (dev before `npm run build`)
+# simply means the API runs without the UI.
+FRONTEND_OUT = Path(__file__).resolve().parent.parent.parent / "frontend" / "out"
+if FRONTEND_OUT.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_OUT), html=True), name="frontend")

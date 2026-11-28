@@ -11,10 +11,13 @@ import type {
   StocksResponse,
 } from "@/types/api"
 
+// Relative base: the browser only ever talks to one origin.
+// In dev, Next.js rewrites proxy /api/* to the FastAPI backend (see next.config.js).
+// In production, FastAPI serves both the static export and /api/v1/* on one port.
 const API_BASE_URL =
   typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_BASE_URL
     ? process.env.NEXT_PUBLIC_API_BASE_URL
-    : "http://localhost:8090"
+    : ""
 
 export class ApiErrorWithStatus extends Error {
   constructor(public status: number, public error: ApiError) {
