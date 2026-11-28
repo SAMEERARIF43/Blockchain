@@ -38,7 +38,6 @@ export default function SignalPanel({ signal, reliability, onClose }: SignalPane
       <section className="signal-dialog" role="dialog" aria-modal="true" aria-labelledby="signal-dialog-title">
         <div className="signal-dialog-heading">
           <div>
-            <span className="eyebrow">Model output · {signal.symbol}</span>
             <h2 id="signal-dialog-title">Signal details</h2>
           </div>
           <button type="button" className="dialog-close" onClick={onClose} aria-label="Close signal details">×</button>
@@ -47,6 +46,7 @@ export default function SignalPanel({ signal, reliability, onClose }: SignalPane
           <span className={`signal-pill ${signal.direction === "UP" ? "up" : signal.direction === "DOWN" ? "down" : "neutral"}`}>
             {isNeutral ? "Filtered · no clear direction" : direction}
           </span>
+          <span className="data-chip">{signal.symbol}</span>
           <span className="data-chip">{signal.status === "new" ? "Outcome pending" : "Resolved"}</span>
         </div>
         <div className="dialog-metrics">

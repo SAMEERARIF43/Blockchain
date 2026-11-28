@@ -37,7 +37,6 @@ export default function StockPicker({
     <section className="card symbol-explorer" aria-labelledby="symbol-explorer-heading">
       <div className="section-heading compact-heading">
         <div>
-          <span className="eyebrow">Explore the universe</span>
           <h2 id="symbol-explorer-heading">PSX symbols</h2>
         </div>
         <span className="count-badge">{stocks.length}</span>
@@ -60,9 +59,13 @@ export default function StockPicker({
             <li
               key={stock.symbol}
               className={active ? "symbol-row active" : "symbol-row"}
-              onClick={() => onSelectSymbol(stock.symbol)}
             >
-              <button className="symbol-main" type="button" aria-current={active ? "true" : undefined}>
+              <button
+                className="symbol-main"
+                type="button"
+                aria-current={active ? "true" : undefined}
+                onClick={() => onSelectSymbol(stock.symbol)}
+              >
                 <strong>{stock.symbol}</strong>
                 <span>{stock.name}</span>
                 <small>{stock.sector}</small>
