@@ -84,6 +84,20 @@ export interface ReliabilityResponse {
   baseline_accuracy: number
 }
 
+export interface ChatRequest {
+  message: string
+  symbols: string[]
+  active_symbol?: string | null
+}
+
+export interface ChatResponse {
+  reply: string
+  sources: string[]
+  model_version: string
+  data_as_of: string
+  disclaimer: string
+}
+
 /* Standard error envelope from the API */
 export interface ApiError {
   error: {

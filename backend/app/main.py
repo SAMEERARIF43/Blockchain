@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend.app.api.routes import stocks, prices, signals
+from backend.app.api.routes import stocks, prices, signals, chat
 
 app = FastAPI(title="PSX Signal Lab API", version="0.1.0")
 
@@ -57,6 +57,7 @@ async def http_exception_handler(request, exc: HTTPException):
 app.include_router(stocks.router, prefix="/api/v1")
 app.include_router(prices.router, prefix="/api/v1")
 app.include_router(signals.router, prefix="/api/v1")
+app.include_router(chat.router, prefix="/api/v1")
 
 # NOTE: Dev A owns data/ML. Do not add training, scraping, or model endpoints here.
 

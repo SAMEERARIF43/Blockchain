@@ -169,8 +169,11 @@ def get_prices(symbol: str) -> Optional[list[dict[str, Any]]]:
         for r in rows:
             closes.append(float(r["close"]))
             sma20 = None
+            sma50 = None
             if len(closes) >= 20:
                 sma20 = round(sum(closes[-20:]) / 20.0, 4)
+            if len(closes) >= 50:
+                sma50 = round(sum(closes[-50:]) / 50.0, 4)
             candles.append(
                 {
                     "date": r["date"],
@@ -180,6 +183,7 @@ def get_prices(symbol: str) -> Optional[list[dict[str, Any]]]:
                     "close": float(r["close"]),
                     "volume": int(r["volume"]),
                     "sma20": sma20,
+                    "sma50": sma50,
                 }
             )
         return candles

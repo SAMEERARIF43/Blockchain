@@ -93,16 +93,16 @@ function buildFeatures(candles: Candle[]) {
     features: [
       {
         label: "20-day average",
-        value: last.sma20 === null ? "Not available" : `PKR ${last.sma20.toFixed(2)}`,
-        status: last.sma20 === null ? "Not supplied" : last.close >= last.sma20 ? "Above 20-day SMA" : "Below 20-day SMA",
-        tone: last.sma20 === null ? "neutral" : last.close >= last.sma20 ? "positive" : "caution",
+        value: last.sma20 == null ? "Not available" : `PKR ${last.sma20.toFixed(2)}`,
+        status: last.sma20 == null ? "Not supplied" : last.close >= last.sma20 ? "Above 20-day SMA" : "Below 20-day SMA",
+        tone: last.sma20 == null ? "neutral" : last.close >= last.sma20 ? "positive" : "caution",
         term: "SMA 20",
       },
       {
         label: "50-day average",
-        value: last.sma50 === null ? "Not available" : `PKR ${last.sma50.toFixed(2)}`,
-        status: last.sma50 === null ? "Not supplied" : last.close >= last.sma50 ? "Above 50-day SMA" : "Below 50-day SMA",
-        tone: last.sma50 === null ? "neutral" : last.close >= last.sma50 ? "positive" : "caution",
+        value: last.sma50 == null ? "Not available" : `PKR ${last.sma50.toFixed(2)}`,
+        status: last.sma50 == null ? "Not supplied" : last.close >= last.sma50 ? "Above 50-day SMA" : "Below 50-day SMA",
+        tone: last.sma50 == null ? "neutral" : last.close >= last.sma50 ? "positive" : "caution",
         term: "SMA 50",
       },
       {
