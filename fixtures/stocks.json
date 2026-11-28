@@ -1,0 +1,95 @@
+{
+  "stocks": [
+    {
+      "symbol": "OGDC",
+      "name": "Oil and Gas Development Corporation",
+      "sector": "Oil & Gas",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "HBL",
+      "name": "Habib Bank Limited",
+      "sector": "Banking",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "LUCK",
+      "name": "Lucky Cement Limited",
+      "sector": "Cement",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "ENGRO",
+      "name": "Engro Corporation",
+      "sector": "Fertilizer",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "PSO",
+      "name": "Pakistan State Oil",
+      "sector": "Oil & Gas",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "HUBC",
+      "name": "Hub Power Company",
+      "sector": "Power",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "MCB",
+      "name": "MCB Bank Limited",
+      "sector": "Banking",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "BAFL",
+      "name": "Bank Alfalah Limited",
+      "sector": "Banking",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "NBP",
+      "name": "National Bank of Pakistan",
+      "sector": "Banking",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "FBL",
+      "name": "Fauji Fertilizer Company",
+      "sector": "Fertilizer",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "BOP",
+      "name": "Bank of Punjab",
+      "sector": "Banking",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "KAPCO",
+      "name": "Kot Addu Power Company",
+      "sector": "Power",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "DGKC",
+      "name": "D.G. Khan Cement",
+      "sector": "Cement",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "SNGP",
+      "name": "Sui Northern Gas Pipelines",
+      "sector": "Oil & Gas",
+      "data_as_of": "2026-01-28"
+    },
+    {
+      "symbol": "PPL",
+      "name": "Pakistan Petroleum Limited",
+      "sector": "Oil & Gas",
+      "data_as_of": "2026-01-28"
+    }
+  ],
+  "data_as_of": "2026-01-28"
+}

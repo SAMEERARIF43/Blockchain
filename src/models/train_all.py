@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import joblib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -19,9 +21,18 @@ from src.features.engineering import (
     build_market_context,
     verify_no_feature_leakage,
 )
-from src.models.walk_forward import WalkForwardConfig, compute_calibration_curve_and_ece, run_walk_forward_for_symbol
+from src.models.walk_forward import (
+    WalkForwardConfig,
+    _apply_platt,
+    _fit_temporal_platt,
+    _make_estimator,
+    compute_calibration_curve_and_ece,
+    run_walk_forward_for_symbol,
+    verify_chronological_split_boundaries,
+)
 
 ARTIFACTS_PATH = Path("data/processed/ml_artifacts.json")
+MODEL_BUNDLE_PATH = Path("data/processed/fitted_models.joblib")
 UP_THRESHOLD = 0.55
 DOWN_THRESHOLD = 0.45
 
@@ -226,6 +237,7 @@ def run_all_symbols(
     generated_at = datetime.now(timezone.utc).isoformat()
 
     results_by_symbol: dict[str, Any] = {}
+    fitted_bundle_models: dict[str, Any] = {}
     oof_selected_by_symbol: dict[str, list[dict[str, Any]]] = {}
     summary_rows: list[dict[str, Any]] = []
     leakage_passed_all = True
@@ -251,7 +263,31 @@ def run_all_symbols(
             raise RuntimeError(f"Feature leakage detected for {sym}!")
 
         labeled_df, latest_df = build_labeled_dataset(ohlcv, horizon=horizon, market_df=market_df)
+        split_audit = verify_chronological_split_boundaries(labeled_df["trade_date"], cfg=cfg)
         wf = run_walk_forward_for_symbol(sym, labeled_df, latest_df, cfg=cfg)
+
+        n_lbl = len(labeled_df)
+        cal_sz = max(30, int(n_lbl * cfg.cal_fraction))
+        fit_cut = n_lbl - cal_sz - cfg.purge_gap
+        X_sym = labeled_df[FEATURE_COLUMNS].to_numpy(dtype=float)
+        y_sym = labeled_df["target_up"].to_numpy(dtype=int)
+
+        est_cal = _make_estimator(wf["selected_model"], cfg.random_state)
+        est_cal.fit(X_sym[:fit_cut], y_sym[:fit_cut])
+        platt_cal = _fit_temporal_platt(
+            est_cal.predict_proba(X_sym[fit_cut + cfg.purge_gap :])[:, 1],
+            y_sym[fit_cut + cfg.purge_gap :],
+        )
+        est_prod = _make_estimator(wf["selected_model"], cfg.random_state)
+        est_prod.fit(X_sym, y_sym)
+
+        fitted_bundle_models[sym] = {
+            "selected_model": wf["selected_model"],
+            "feature_columns": list(FEATURE_COLUMNS),
+            "estimator": est_prod,
+            "calibrator": platt_cal,
+            "split_audit": split_audit,
+        }
 
         n = len(labeled_df)
         cal_size = max(30, int(n * cfg.cal_fraction))
@@ -357,9 +393,39 @@ def run_all_symbols(
         "symbols": results_by_symbol,
     }
 
+    bundle_path = artifacts_path.with_name(MODEL_BUNDLE_PATH.name)
+    bundle_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(
+        {
+            "run_id": run_id,
+            "generated_at": generated_at,
+            "horizon": horizon,
+            "feature_columns": list(FEATURE_COLUMNS),
+            "thresholds": {"likely_up": UP_THRESHOLD, "likely_down": DOWN_THRESHOLD},
+            "models": fitted_bundle_models,
+        },
+        bundle_path,
+    )
+    payload["model_bundle_path"] = str(bundle_path)
+    payload["model_bundle_sha256"] = hashlib.sha256(bundle_path.read_bytes()).hexdigest()
+
     artifacts_path.parent.mkdir(parents=True, exist_ok=True)
     artifacts_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload
+
+
+def predict_from_saved_bundle(
+    symbol: str,
+    latest_features_df: pd.DataFrame,
+    bundle_path: Path = MODEL_BUNDLE_PATH,
+) -> float:
+    """Reload serialized estimator + scaler + Platt calibrator and score a feature row."""
+    bundle = joblib.load(bundle_path)
+    entry = bundle["models"][symbol]
+    X = latest_features_df[entry["feature_columns"]].to_numpy(dtype=float)
+    raw_p = entry["estimator"].predict_proba(X)[:, 1]
+    cal_p = _apply_platt(entry["calibrator"], raw_p)
+    return float(cal_p[0])
 
 
 if __name__ == "__main__":

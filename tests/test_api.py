@@ -158,12 +158,12 @@ def test_scaler_isolation_chronological_splits_and_joblib_reload(tmp_path: Path)
 
     # End-to-end isolated DB -> serialized joblib bundle -> reload & score parity
     iso_db = tmp_path / "iso_bundle.db"
-    run_ingestion(source="csv", db_path=iso_db, csv_path=CONTRACT_FIXTURE_CSV, export_fixtures=False)
+    run_ingestion(source="csv", db_path=iso_db, csv_path=CONTRACT_FIXTURE_CSV, export_fixtures=False, quality_report_path=tmp_path / "dq_iso.json")
     iso_art = tmp_path / "ml_artifacts.json"
     out = run_all_symbols(db_path=iso_db, horizon=1, persist_db=True, artifacts_path=iso_art)
 
     bundle_file = Path(out["model_bundle_path"])
     assert bundle_file.exists()
     reloaded_prob = predict_from_saved_bundle(sym, latest_df, bundle_path=bundle_file)
-    expected_prob = out["symbols"][sym]["latest_forecast"]["probability_up"]
+    expected_prob = out["symbols"][sym]["latest_forecast"]["prob_up"]
     assert reloaded_prob == pytest.approx(expected_prob, abs=1e-4)
