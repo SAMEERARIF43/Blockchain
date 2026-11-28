@@ -9,3 +9,5 @@ data/processed/
 .env
 node_modules/
 .next/
+frontend/dist/
+frontend/node_modules/
