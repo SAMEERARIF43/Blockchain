@@ -1,6 +1,6 @@
 """Reliability service — hit rate and calibration metrics per symbol."""
 
-from app.repositories.fixture_repo import get_reliability, get_data_as_of
+from app.repositories.fixture_repo import get_reliability, get_signal_data_as_of
 from app.schemas.reliability import ReliabilityResponse
 
 MIN_SAMPLE_FOR_HIT_RATE = 30
@@ -8,7 +8,7 @@ MIN_SAMPLE_FOR_HIT_RATE = 30
 
 async def get_reliability_for_symbol(symbol: str, horizon: str = "1d") -> ReliabilityResponse:
     """Return reliability metrics. hit_rate is None when sample is too small."""
-    data_as_of = get_data_as_of()
+    data_as_of = get_signal_data_as_of()
     reliability_list = get_reliability()
     item = next((r for r in reliability_list if r["symbol"] == symbol), None)
 

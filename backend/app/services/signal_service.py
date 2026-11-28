@@ -6,7 +6,7 @@ from app.repositories.fixture_repo import (
     get_current_signals,
     get_historical_signals,
     get_model_version,
-    get_data_as_of,
+    get_signal_data_as_of,
 )
 from app.schemas.signal import (
     SignalItem,
@@ -31,7 +31,7 @@ def _direction_label(probability_up: float) -> str:
 
 async def query_signals(symbols: List[str], horizon: str = "1d") -> SignalsQueryResponse:
     """Return current signals for exactly the requested symbols."""
-    data_as_of = get_data_as_of()
+    data_as_of = get_signal_data_as_of()
     model_version = get_model_version()
     current = get_current_signals()
     current_by_symbol = {s["symbol"]: s for s in current}

@@ -10,6 +10,7 @@
     "build": "cd frontend && npm run build",
     "start": "node scripts/start.js",
     "smoke": "node scripts/smoke.js",
+    "seed": "python -m scripts.seed_offline",
     "test": "cd backend && python -m pytest tests -q && cd ../frontend && npm test"
   },
   "devDependencies": {}
