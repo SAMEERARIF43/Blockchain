@@ -42,11 +42,11 @@
 - [x] Feature list finalized: returns, SMA ratios, RSI(14), volume change, volume z-score, 20-day volatility
 - [x] Features use only data available at close of date `t` (no leakage)
 - [x] Target label defined: `close[t+h] / close[t] - 1 > 0`, default `h = 1`
-- [ ] Zero-return tie rule documented
-- [ ] Symbol one-hot encoding added if needed
-- [ ] Baseline model trained: regularized logistic regression with standardized numeric features
-- [ ] Scaler/encoder fitted on training data only
-- [ ] Model artifact saved with version and feature list
+- [x] Zero-return tie rule documented
+- [x] Symbol one-hot encoding added if needed
+- [x] Baseline model trained: regularized logistic regression with standardized numeric features
+- [x] Scaler/encoder fitted on training data only
+- [x] Model artifact saved with version and feature list
 
 ## A4. Calibration
 
@@ -108,7 +108,7 @@
 
 ## A10. Demo readiness
 
-- [ ] Pre-seeded SQLite database available for Dev B deployment
+- [x] Pre-seeded SQLite database available for Dev B deployment
 - [x] `data_as_of` date documented in README
 - [x] Model limitations documented honestly in README
 - [ ] Answers prepared for “is this profitable?” — no; it is an AI estimate for education

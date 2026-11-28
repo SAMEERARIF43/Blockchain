@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.data.validator import parse_calendar_date, validate_symbol_ohlcv
+from backend.data.validator import parse_calendar_date, validate_symbol_ohlcv
 
 
 def test_parse_calendar_date_preserves_exchange_day():

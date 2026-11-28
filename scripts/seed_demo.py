@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
-from src.data.ingest import FALLBACK_CSV, QUALITY_REPORT_PATH, run_ingestion
-from src.db.database import DEFAULT_DB_PATH
-from src.models.train_all import ARTIFACTS_PATH, run_all_symbols
+ROOT_DIR = Path(__file__).resolve().parents[1]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from backend.data.ingest import FALLBACK_CSV, QUALITY_REPORT_PATH, run_ingestion
+from backend.db.database import DEFAULT_DB_PATH
+from backend.models.train_all import ARTIFACTS_PATH, run_all_symbols
 
 
 def seed_demo(

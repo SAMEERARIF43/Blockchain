@@ -22,7 +22,7 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.features.engineering import FEATURE_COLUMNS
+from backend.features.engineering import FEATURE_COLUMNS
 
 
 @dataclass(frozen=True)
