@@ -229,8 +229,6 @@ export default function SignalLabDashboard() {
         </div>
       </section>
 
-      <LearningGuide />
-
       <section className="trust-strip" aria-label="Model and data details">
         <div><span>Active model</span><strong title={activeModel}>{activeModel}</strong></div>
         <div><span>Data as of</span><strong>{activeDataAsOf}</strong></div>
@@ -332,6 +330,8 @@ export default function SignalLabDashboard() {
       </div>
 
       {watchlistError && <p className="watchlist-error" role="status">{watchlistError}</p>}
+
+      <LearningGuide />
 
       <footer className="research-footer">
         <p><strong>Research and education only.</strong> Estimates are uncertain, historical results do not predict future outcomes, and this tool is not financial advice or a recommendation to buy or sell.</p>

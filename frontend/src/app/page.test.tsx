@@ -146,6 +146,15 @@ describe("HomePage", () => {
     })
   })
 
+  it("places the pipeline guide after the dashboard analysis", async () => {
+    render(<HomePage />)
+    const featureHeading = await screen.findByRole("heading", { name: "Feature breakdown" })
+    const guide = screen.getByText("How PSX Signal Lab works").closest("details")
+    const featureSection = featureHeading.closest("section")
+    expect(guide).not.toBeNull()
+    expect(featureSection && guide && (featureSection.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy()
+  })
+
   it("shows retry button when stocks fail to load", async () => {
     vi.mocked(fetchStocks).mockRejectedValue(new Error("backend down"))
     render(<HomePage />)
