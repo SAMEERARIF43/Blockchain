@@ -1,18 +1,21 @@
 """Export the FastAPI OpenAPI schema to contracts/openapi.json.
 
-Usage:
-    cd apps/api
-    .venv/Scripts/python.exe ../../scripts/export_openapi.py
+Usage (from the repository root):
+    .venv/Scripts/python.exe scripts/export_openapi.py
 
 Run this whenever the API shape changes and share with Dev A.
 """
 
 import json
+import sys
 from pathlib import Path
 
-from app.main import app
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "backend"))
 
-OUT = Path(__file__).resolve().parent.parent / "contracts" / "openapi.json"
+from app.main import app  # noqa: E402
+
+OUT = ROOT / "contracts" / "openapi.json"
 
 
 def main():
