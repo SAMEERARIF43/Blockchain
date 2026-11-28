@@ -49,15 +49,30 @@ make dev
 ```
 
 This runs:
-- FastAPI on `http://localhost:8000`
+- FastAPI on `http://localhost:8090` (port configurable via `API_PORT` in `.env`)
 - Next.js on `http://localhost:3000`
 
 Open `http://localhost:3000` in your browser. You should see "PSX Signal Lab" and the disclaimer.
 
 Test the API health endpoint:
 ```bash
-curl http://localhost:8000/api/v1/health
+curl http://localhost:8090/api/v1/health
 # Expected: {"status": "ok"}
+```
+
+To run uvicorn with auto-reload:
+```bash
+make dev-reload
+# or:
+npm run dev:reload
+```
+
+For a clean backend-only start:
+```bash
+cd apps/api
+.venv\Scripts\Activate.ps1   # Windows PowerShell
+# source .venv/bin/activate   # Git Bash
+uvicorn app.main:app --port 8090
 ```
 
 ## Stop after Chunk 1

@@ -14,7 +14,7 @@ import type {
 const API_BASE_URL =
   typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_BASE_URL
     ? process.env.NEXT_PUBLIC_API_BASE_URL
-    : "http://localhost:8000"
+    : "http://localhost:8080"
 
 export class ApiErrorWithStatus extends Error {
   constructor(public status: number, public error: ApiError) {

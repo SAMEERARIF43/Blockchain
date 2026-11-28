@@ -2,21 +2,40 @@
 // Usage: npm run dev   (run from the repository root)
 //
 // Spawns:
-//   - FastAPI (uvicorn) on http://localhost:8000   (cwd: apps/api)
-//   - Next.js on http://localhost:3000             (cwd: apps/web)
+//   - FastAPI (uvicorn) on http://localhost:$API_PORT   (cwd: apps/api)
+//   - Next.js on http://localhost:3000                 (cwd: apps/web)
 
 const { spawn } = require("child_process")
 const path = require("path")
 
-const ROOT = path.resolve(__dirname)
+const ROOT = path.resolve(__dirname, "..")
 const API_DIR = path.join(ROOT, "apps", "api")
 const WEB_DIR = path.join(ROOT, "apps", "web")
 
+// Load .env manually (API_PORT, API_ALLOWED_ORIGIN, NEXT_PUBLIC_API_BASE_URL)
+function loadEnv() {
+  const fs = require("fs")
+  const envPath = path.join(ROOT, ".env")
+  const env = {}
+  if (fs.existsSync(envPath)) {
+    fs.readFileSync(envPath, "utf-8").split("\n").forEach((line) => {
+      const trimmed = line.trim()
+      if (!trimmed || trimmed.startsWith("#")) return
+      const eq = trimmed.indexOf("=")
+      if (eq > 0) env[trimmed.slice(0, eq).trim()] = trimmed.slice(eq + 1).trim()
+    })
+  }
+  return env
+}
+
+const env = loadEnv()
+const API_PORT = env.API_PORT || "8080"
+
 // Locate the venv python (Windows: .venv/Scripts/python.exe, Unix: .venv/bin/python)
 function venvPython() {
+  const fs = require("fs")
   const winPy = path.join(API_DIR, ".venv", "Scripts", "python.exe")
   const unixPy = path.join(API_DIR, ".venv", "bin", "python")
-  const fs = require("fs")
   if (fs.existsSync(winPy)) return winPy
   if (fs.existsSync(unixPy)) return unixPy
   return "python"
@@ -24,16 +43,19 @@ function venvPython() {
 
 const apiPy = venvPython()
 
-const api = spawn(apiPy, ["-m", "uvicorn", "app.main:app", "--reload", "--port", "8000"], {
+// Start uvicorn WITHOUT --reload by default (--reload causes file-watcher storms on Windows).
+// Use `npm run dev:reload` for the reload variant.
+const api = spawn(apiPy, ["-m", "uvicorn", "app.main:app", "--port", API_PORT], {
   cwd: API_DIR,
   stdio: "inherit",
-  shell: true,
+  env: { ...process.env, ...env },
 })
 
-const web = spawn("npm", ["run", "dev"], {
+const webShell = process.env.ComSpec || "C:\\Windows\\System32\\cmd.exe"
+const web = spawn(webShell, ["/c", "npm run dev"], {
   cwd: WEB_DIR,
   stdio: "inherit",
-  shell: true,
+  env: { ...process.env, ...env },
 })
 
 let exited = false
@@ -58,5 +80,5 @@ process.on("SIGINT", () => cleanup(0))
 process.on("SIGTERM", () => cleanup(0))
 
 console.log("PSX Signal Lab — starting both dev servers")
-console.log("  API  -> http://localhost:8000  (uvicorn)")
-console.log("  Web  -> http://localhost:3000  (Next.js)")
+console.log(`  API  -> http://localhost:${API_PORT}  (uvicorn)`)
+console.log(`  Web  -> http://localhost:3000        (Next.js)`)

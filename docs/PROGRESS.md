@@ -345,3 +345,75 @@ npm run dev   # -> API http://localhost:8000, Web http://localhost:3000
 - Port 8000 blocked by an unkillable stale process (PID 20896) during this session; direct both-server integration could not be completed. API verified independently via backend tests + curl on alternate ports.
 - Responsive layout testing deferred (no browser automation available).
 
+## Fix Chunk — Port configuration, path fixes, code review, side-by-side testing (Dev B checklist)
+
+**Date/time:** this session  
+**Status:** Complete  
+**Branch:** `dev-b/frontend-api`
+
+### What was completed
+
+**Port configuration (root cause fix):**
+- Diagnosed port 8000 blocked by unkillable stale process (PID 20896), port 8010 also occupied (PID 9440), port 8080 blocked by PID 24392, port 8090 free.
+- Added `API_PORT` to `.env.example` and `.env`, defaulting to `8090` (first confirmed free port).
+- Updated `scripts/dev.js` to read `API_PORT` from `.env`, start uvicorn without `--reload` by default, use `cmd.exe /c` for Next.js on Windows (ComSpec was empty), and log the actual API port.
+- Added `dev:reload` script (with `--reload`) to `package.json` and `Makefile`; `dev`/`make dev` runs without `--reload` by default.
+- Updated frontend API client fallback URL from `localhost:8000` to `localhost:8090`.
+- Updated `Makefile`, `README.md`, `package.json` to document port 8090 and `dev:reload`.
+- Root cause: `--reload` flag + `shell: true` + unkillable stale process on port 8000 prevented `npm run dev` from starting both servers. Fixed by removing `--reload` by default, using `API_PORT=8090`, and spawning commands directly without `shell` where possible.
+
+**Old paths and packages:**
+- Searched for stale `backend`/`frontend` path references in code — none found (all code correctly under `apps/api/` and `apps/web/`).
+- `apps/api/requirements.txt` exists with `fastapi`, `uvicorn`, `pydantic`, `pytest`, `pytest-asyncio`, `httpx` — verified by installing into fresh venv.
+- `.gitignore` already excludes `.venv`, `node_modules`, `.next`, `__pycache__`, `.env` — confirmed.
+
+**Code review (apps/api + apps/web):**
+- **Critical:** None found.
+- **High:** None found.
+- **Medium:** None found.
+- Audited: API base URL configurable (no hardcoded ports in code), CORS from env var (defaults to localhost:3000), dates as strings (no UTC shift), signal arrows at signal_date `t`, `as_of`/`data_as_of` on chart header/modal/rows, forbidden wording scan (zero violations), disclaimer in layout + modal.
+- All findings documented; no code changes needed beyond port config.
+
+**Side-by-side testing (live API + frontend):**
+- Started both servers via `npm run dev`: API on `http://localhost:8090`, Web on `http://localhost:3000` — **Verified**.
+- Live API curl tests — **Verified**:
+  - `GET /api/v1/health` → `{"status":"ok"}` ✓
+  - `GET /api/v1/stocks` → 15 symbols, as_of=2026-01-28 ✓
+  - `GET /api/v1/stocks/OGDC/prices?range=1M` → 23 candles ✓
+  - `GET /api/v1/stocks/OGDC/prices?range=1Y` → 250 candles ✓
+  - `POST /api/v1/signals/query` → 3 signals with disclaimer ✓
+  - `GET /api/v1/signals/BOP/reliability` → sample=8, hit_rate=null (<30) ✓
+- Backend tests: 26/26 pass — **Verified**.
+- Frontend tests: 42/42 pass — **Verified**.
+- `tsc --noEmit`: clean — **Verified**.
+- `npm run build`: compiles — **Verified**.
+- UI-dependent steps (browser flow, screenshots) — **Not verified** (no Playwright/browser automation).
+
+### Pending (left intentionally — Chunk 8 scope)
+- Responsive layout testing at 375px / 768px / desktop (B11 item 8 left [ ]).
+- OpenAPI contract shared with Dev A (B2 first item left [ ] per instructions).
+- Deployment (B13) and demo readiness (B14).
+
+### Commands to run
+```bash
+# Backend tests (26)
+cd apps/api
+PYTHONPATH=. .venv/Scripts/python.exe -m pytest tests/ -v
+
+# Frontend tests (42)
+cd apps/web
+npm test
+
+# TypeScript + build
+cd apps/web
+npx tsc --noEmit
+npm run build
+
+# Both servers together (Windows-friendly)
+cd <repo root>
+npm run dev   # -> API http://localhost:8090, Web http://localhost:3000
+# or with auto-reload:
+npm run dev:reload
+```
+
+
