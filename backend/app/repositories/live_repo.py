@@ -1,16 +1,11 @@
-"""Live SQLite-backed repository — reads the real ingest/training output.
+﻿"""Live SQLite/PostgreSQL-backed repository — reads the real ingest/training output.
 
-Data source: data/psx_signal_lab.db (override with PSX_DB_PATH), populated by
-`python -m backend.data.ingest` and `python -m backend.models.train_all`
-(or `python -m scripts.seed_demo`). Every getter returns None when the DB (or
-the required table) is absent, so callers can fall back to fixtures.
-
-Pure stdlib (sqlite3/json) — no pandas/sklearn needed at request time.
+Uses PostgreSQL when DATABASE_URL is set (Supabase/Vercel), otherwise falls
+back to local SQLite at data/psx_signal_lab.db (override with PSX_DB_PATH).
 """
 
 from __future__ import annotations
 
-import json
 import os
 import sqlite3
 from pathlib import Path
@@ -22,15 +17,86 @@ DEFAULT_DB_PATH = Path(REPO_ROOT / "data" / "psx_signal_lab.db")
 _DIR_TO_DIR = {"likely_up": "UP", "likely_down": "DOWN", "no_clear_direction": "FLAT"}
 
 
+class _HybridRow(dict):
+    """Supports both dict-key access (row['col']) and positional access (row[0])."""
+
+    def __init__(self, columns: list[str], values: tuple[Any, ...]):
+        super().__init__(zip(columns, values))
+        self._values = values
+
+    def __getitem__(self, key: Any) -> Any:
+        if isinstance(key, int):
+            return self._values[key]
+        return super().__getitem__(key)
+
+
+class _PgCursorWrapper:
+    def __init__(self, cursor: Any):
+        self._cursor = cursor
+
+    def _wrap(self, row: Any) -> Optional[_HybridRow]:
+        if row is None:
+            return None
+        cols = [d[0] for d in self._cursor.description]
+        return _HybridRow(cols, row)
+
+    def fetchone(self) -> Optional[_HybridRow]:
+        row = self._cursor.fetchone()
+        self._cursor.close()
+        return self._wrap(row)
+
+    def fetchall(self) -> list[_HybridRow]:
+        rows = self._cursor.fetchall()
+        cols = [d[0] for d in self._cursor.description]
+        self._cursor.close()
+        return [_HybridRow(cols, r) for r in rows]
+
+
+class _PgConnWrapper:
+    is_postgres = True
+
+    def __init__(self, conn: Any):
+        self._conn = conn
+
+    def execute(self, sql: str, params: tuple[Any, ...] = ()) -> _PgCursorWrapper:
+        cur = self._conn.cursor()
+        cur.execute(sql.replace("?", "%s"), params)
+        return _PgCursorWrapper(cur)
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def _database_url() -> Optional[str]:
+    url = (os.getenv("DATABASE_URL") or "").strip()
+    if not url:
+        return None
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    return url
+
+
 def _db_path() -> Path:
-    # PSX_LIVE_DB_PATH overrides only the API read path; PSX_DB_PATH is shared
-    # with backend.db.database (the training pipeline) and is honored as a
-    # fallback so both stay configurable.
     env = os.getenv("PSX_LIVE_DB_PATH") or os.getenv("PSX_DB_PATH")
     return Path(env) if env else DEFAULT_DB_PATH
 
 
-def _connect() -> Optional[sqlite3.Connection]:
+def _connect() -> Optional[Any]:
+    pg_url = _database_url()
+    if pg_url:
+        try:
+            import psycopg2
+
+            conn = psycopg2.connect(pg_url)
+            conn.autocommit = True
+            wrapped = _PgConnWrapper(conn)
+            if not _table_exists(wrapped, "symbols"):
+                wrapped.close()
+                return None
+            return wrapped
+        except Exception:
+            return None
+
     path = _db_path()
     if not path.is_file():
         return None
@@ -45,7 +111,15 @@ def _connect() -> Optional[sqlite3.Connection]:
         return None
 
 
-def _table_exists(conn: sqlite3.Connection, table: str) -> bool:
+def _table_exists(conn: Any, table: str) -> bool:
+    if getattr(conn, "is_postgres", False):
+        return (
+            conn.execute(
+                "SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ?",
+                (table,),
+            ).fetchone()
+            is not None
+        )
     return (
         conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
@@ -54,7 +128,7 @@ def _table_exists(conn: sqlite3.Connection, table: str) -> bool:
     )
 
 
-def _active_run(conn: sqlite3.Connection) -> Optional[sqlite3.Row]:
+def _active_run(conn: Any) -> Optional[Any]:
     if not _table_exists(conn, "model_runs"):
         return None
     return conn.execute(
@@ -62,10 +136,10 @@ def _active_run(conn: sqlite3.Connection) -> Optional[sqlite3.Row]:
     ).fetchone()
 
 
-def _has_rows(conn: sqlite3.Connection, table: str) -> bool:
+def _has_rows(conn: Any, table: str) -> bool:
     try:
         return conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() is not None
-    except sqlite3.Error:
+    except Exception:
         return False
 
 
@@ -126,7 +200,7 @@ def get_data_as_of() -> Optional[str]:
     try:
         row = conn.execute("SELECT MAX(trade_date) FROM daily_ohlcv").fetchone()
         return row[0] if row and row[0] else None
-    except sqlite3.Error:
+    except Exception:
         return None
     finally:
         conn.close()
@@ -140,7 +214,7 @@ def get_signal_data_as_of() -> Optional[str]:
     try:
         run = _active_run(conn)
         return run["data_as_of"] if run else None
-    except sqlite3.Error:
+    except Exception:
         return None
     finally:
         conn.close()
@@ -155,7 +229,6 @@ def get_prices(symbol: str) -> Optional[list[dict[str, Any]]]:
         return None
     try:
         if not _has_rows(conn, "daily_ohlcv"):
-            conn.close()
             return None
         rows = conn.execute(
             """
@@ -183,7 +256,7 @@ def get_prices(symbol: str) -> Optional[list[dict[str, Any]]]:
                 }
             )
         return candles
-    except sqlite3.Error:
+    except Exception:
         return None
     finally:
         conn.close()
@@ -191,7 +264,7 @@ def get_prices(symbol: str) -> Optional[list[dict[str, Any]]]:
 
 # ---------------------------------------------------------------- signals ---
 
-def _run_and_signals() -> tuple[Optional[sqlite3.Row], list[sqlite3.Row], Optional[sqlite3.Connection]]:
+def _run_and_signals() -> tuple[Optional[Any], list[Any], Optional[Any]]:
     conn = _connect()
     if conn is None:
         return None, [], None
@@ -223,7 +296,7 @@ def get_current_signals() -> Optional[list[dict[str, Any]]]:
     if conn is None:
         return None
     try:
-        latest: dict[str, sqlite3.Row] = {}
+        latest: dict[str, Any] = {}
         for r in rows:
             if r["fold_id"] == "live_latest":
                 latest[r["symbol"]] = r
@@ -279,7 +352,7 @@ def get_reliability() -> Optional[list[dict[str, Any]]]:
     if conn is None:
         return None
     try:
-        by_symbol: dict[str, list[sqlite3.Row]] = {}
+        by_symbol: dict[str, list[Any]] = {}
         for r in rows:
             if r["fold_id"] != "live_latest":
                 by_symbol.setdefault(r["symbol"], []).append(r)
