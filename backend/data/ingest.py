@@ -11,10 +11,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.data.providers import CSVFallbackProvider, MarketDataProvider, YFinancePSXProvider
-from src.data.validator import MIN_USABLE_ROWS, validate_symbol_ohlcv
-from src.data.watchlist import WATCHLIST
-from src.db.database import DEFAULT_DB_PATH, get_connection, init_db
+from backend.data.providers import CSVFallbackProvider, MarketDataProvider, YFinancePSXProvider
+from backend.data.validator import MIN_USABLE_ROWS, validate_symbol_ohlcv
+from backend.data.watchlist import WATCHLIST
+from backend.db.database import DEFAULT_DB_PATH, get_connection, init_db
 
 RAW_DIR = Path("data/raw")
 PROCESSED_DIR = Path("data/processed")

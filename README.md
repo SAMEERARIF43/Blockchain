@@ -7,18 +7,22 @@ Educational directional signal estimator and walk-forward backtesting lab for 15
 ## Architecture
 
 - `frontend/` — Next.js 14 + React + TypeScript + Tailwind. Builds to a **static export** (`frontend/out`) via `output: 'export'`.
-- `backend/` — Python FastAPI (`app.main:app`). Serves `/api/v1/*` **and** the static frontend on the same port. Signal/price data is served from `fixtures/*.json` (no DB or model files needed at runtime).
-- `backend/{data,models,db,features,backtest}` + `scripts/` — offline ingest/training pipeline (not required to run the app).
+- `backend/` — Python FastAPI (`app.main:app`). Serves `/api/v1/*` **and** the static frontend on the same port.
+- `backend/app/repositories/` — data layer: `live_repo.py` reads the SQLite DB (`data/psx_signal_lab.db`) when present; `fixture_repo.py` falls back to `fixtures/*.json` per domain (market data vs signals). No pandas/sklearn needed at request time.
+- `backend/{data,models,db,features,backtest}` + `scripts/` — offline ingest/training pipeline (`backend.*` imports; run from repo root).
 - `contracts/` — contains only `openapi.json`; **no smart contracts** in this repo.
 - `psx-signal-lab/` — legacy nested clone of this project; ignore it.
 - `ECC/` — unrelated third-party tooling; ignore it.
 
-There are **no external LLM/AI API calls** — all "model" inference is local fixture-backed statistics, so no API keys are needed and `MOCK_LLM` does not apply.
+There are **no external LLM/AI API calls** — "model" inference is the local sklearn walk-forward pipeline; no API keys are needed and `MOCK_LLM` does not apply.
+
+> **Note on this machine:** Windows Application Control blocks scipy/sklearn native DLLs, so `scripts.seed_demo` (real training) cannot run here. `npm run seed` works fully offline and seeds the same DB tables from the verified CSV + fixture signal snapshot (clearly labeled `fixture_backfill` in `metrics_json`). On any machine where sklearn imports, `python -m scripts.seed_demo` replaces it with a genuine trained run automatically.
 
 ## Setup (3 commands)
 
 ```bash
 npm run setup     # python venv + pip install + npm install (frontend)
+npm run seed      # offline: ingest CSV -> SQLite + backfill signal snapshot (no sklearn needed)
 npm run build     # static-export the frontend into frontend/out
 npm start         # one process, one port → http://localhost:8090
 ```
@@ -40,8 +44,17 @@ In dev, Next.js rewrites proxy `/api/*` → `http://localhost:8090`, so the brow
 | `npm run build` | `next build` → static export to `frontend/out` |
 | `npm start` | Production server (`PORT` env, default `8090`) |
 | `npm run smoke` | Checks UI, `/api/v1/health`, and the signal endpoint |
+| `npm run seed` | Offline DB seed (ingest + fixture signal backfill) |
 | `npm test` | Backend pytest (26 tests) + frontend vitest (42 tests) |
 | `npm run dev:reload` | Dev with uvicorn `--reload` |
+
+### Real model training (requires working sklearn)
+
+```bash
+python -m scripts.seed_demo   # ingest CSV + walk-forward train + persist run
+```
+
+Needs `scikit-learn`, `pandas`, `joblib` importable (blocked by Windows Application Control on some machines) and optionally `yfinance` + `--source live` for fresh Yahoo Finance PSX data.
 
 ## Environment variables
 

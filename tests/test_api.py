@@ -6,11 +6,11 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from src.api.main import app
-from src.data.ingest import CONTRACT_FIXTURE_CSV, run_ingestion
-from src.data.providers import CSVFallbackProvider
-from src.features.engineering import FEATURE_COLUMNS, build_labeled_dataset, verify_no_feature_leakage
-from src.models.walk_forward import compute_calibration_curve_and_ece, evaluate_classification
+from backend.api.main import app
+from backend.data.ingest import CONTRACT_FIXTURE_CSV, run_ingestion
+from backend.data.providers import CSVFallbackProvider
+from backend.features.engineering import FEATURE_COLUMNS, build_labeled_dataset, verify_no_feature_leakage
+from backend.models.walk_forward import compute_calibration_curve_and_ece, evaluate_classification
 
 
 def test_csv_provider_and_feature_leakage_invariants():
@@ -105,7 +105,7 @@ def test_api_contracts_against_active_run():
     assert len(hist_body["resolved_signals"]) == 9
 
 def test_market_relative_features_and_multi_horizon_leakage():
-    from src.features.engineering import MARKET_FEATURE_COLUMNS, build_market_context
+    from backend.features.engineering import MARKET_FEATURE_COLUMNS, build_market_context
 
     df = pd.read_csv(CONTRACT_FIXTURE_CSV)
     mkt = build_market_context(df)
@@ -126,9 +126,9 @@ def test_scaler_isolation_chronological_splits_and_joblib_reload(tmp_path: Path)
     from sklearn.pipeline import Pipeline
     from sklearn.preprocessing import StandardScaler
 
-    from src.features.engineering import build_market_context
-    from src.models.train_all import predict_from_saved_bundle, run_all_symbols
-    from src.models.walk_forward import WalkForwardConfig, verify_chronological_split_boundaries
+    from backend.features.engineering import build_market_context
+    from backend.models.train_all import predict_from_saved_bundle, run_all_symbols
+    from backend.models.walk_forward import WalkForwardConfig, verify_chronological_split_boundaries
 
     df = pd.read_csv(CONTRACT_FIXTURE_CSV)
     mkt = build_market_context(df)

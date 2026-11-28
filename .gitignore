@@ -12,3 +12,4 @@ node_modules/
 frontend/dist/
 frontend/node_modules/
 frontend/out/
+*.tsbuildinfo

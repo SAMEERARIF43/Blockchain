@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.schemas import (
+from backend.api.schemas import (
     CalibrationInfo,
     HistoricalSignalItem,
     MetricsResponse,
@@ -11,7 +11,7 @@ from src.api.schemas import (
     SignalQueryRequest,
     SymbolSignalResponse,
 )
-from src.db.database import get_connection
+from backend.db.database import get_connection
 
 MIN_HISTORY_FOR_HIT_RATE = 30
 
