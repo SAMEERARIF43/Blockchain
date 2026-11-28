@@ -15,5 +15,9 @@ def test_health_returns_ok():
 def test_root_returns_status():
     response = client.get("/")
     assert response.status_code == 200
-    data = response.json()
-    assert data["status"] == "ok"
+    ctype = response.headers.get("content-type", "")
+    if "json" in ctype:
+        assert response.json()["status"] == "ok"
+    else:
+        # Frontend static export is being served — expect the app shell HTML.
+        assert "PSX Signal Lab" in response.text
