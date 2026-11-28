@@ -2,11 +2,18 @@
   "name": "psx-signal-lab",
   "description": "PSX Signal Lab — delayed daily PSX signals for education, not financial advice.",
   "version": "0.1.0",
+  "private": true,
   "scripts": {
+    "setup": "node scripts/setup.js",
     "dev": "node scripts/dev.js",
     "dev:api": "python -m uvicorn backend.app.main:app --port 8090",
     "dev:reload": "python -m uvicorn backend.app.main:app --reload --port 8090",
-    "dev:web": "cd frontend && npm run dev"
+    "dev:web": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "start": "node scripts/start.js",
+    "smoke": "node scripts/smoke.js",
+    "seed": "python -m scripts.seed_offline",
+    "test": "python -m pytest backend/tests -q && cd frontend && npm test"
   },
   "devDependencies": {}
 }

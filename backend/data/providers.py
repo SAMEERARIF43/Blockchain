@@ -8,7 +8,11 @@ from pathlib import Path
 from typing import Optional
 
 import pandas as pd
-import yfinance as yf
+
+try:
+    import yfinance as yf
+except ImportError:  # optional dependency — only needed for live ingest
+    yf = None
 
 
 class MarketDataProvider(ABC):
@@ -43,6 +47,11 @@ class YFinancePSXProvider(MarketDataProvider):
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
     ) -> tuple[pd.DataFrame, dict]:
+        if yf is None:
+            raise RuntimeError(
+                "yfinance is not installed. Run `pip install yfinance` for live ingest, "
+                "or use --source csv for the offline fallback."
+            )
         ticker_str = f"{symbol.upper()}.KA"
         retrieved_at = datetime.now(timezone.utc).isoformat()
         ticker = yf.Ticker(ticker_str)
