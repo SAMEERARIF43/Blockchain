@@ -346,3 +346,39 @@ def run_walk_forward_for_symbol(
         "latest_forecast": latest_forecast,
         "oof_predictions": oof_store,
     }
+
+def verify_chronological_split_boundaries(
+    dates: pd.Series,
+    cfg: WalkForwardConfig = WalkForwardConfig(),
+) -> dict[str, Any]:
+    """Verify strict chronological ordering: max(train) < min(cal) <= max(cal) < min(test)."""
+    n = len(dates)
+    if n < cfg.min_train_rows + cfg.test_window + cfg.purge_gap:
+        raise ValueError(f"Insufficient rows ({n}) for chronological split verification.")
+
+    # Final held-out test block is the last test_window rows
+    test_start_idx = n - cfg.test_window
+    pre_test_end = test_start_idx - cfg.purge_gap
+    cal_size = max(25, int(pre_test_end * cfg.cal_fraction))
+    train_end_idx = pre_test_end - cal_size - cfg.purge_gap
+    cal_start_idx = train_end_idx + cfg.purge_gap
+
+    train_dates = dates.iloc[:train_end_idx]
+    cal_dates = dates.iloc[cal_start_idx:pre_test_end]
+    test_dates = dates.iloc[test_start_idx:]
+
+    assert str(train_dates.max()) < str(cal_dates.min()), "Overlap between train and calibration blocks"
+    assert str(cal_dates.max()) < str(test_dates.min()), "Overlap between calibration and held-out test blocks"
+
+    return {
+        "train_start": str(train_dates.min()),
+        "train_end": str(train_dates.max()),
+        "train_rows": int(len(train_dates)),
+        "cal_start": str(cal_dates.min()),
+        "cal_end": str(cal_dates.max()),
+        "cal_rows": int(len(cal_dates)),
+        "test_start": str(test_dates.min()),
+        "test_end": str(test_dates.max()),
+        "test_rows": int(len(test_dates)),
+        "strict_order_verified": True,
+    }

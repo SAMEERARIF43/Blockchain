@@ -63,6 +63,7 @@ def run_ingestion(
     db_path: Path = DEFAULT_DB_PATH,
     csv_path: Path = FALLBACK_CSV,
     export_fixtures: bool = True,
+    quality_report_path: Path = QUALITY_REPORT_PATH,
 ) -> dict[str, Any]:
     """Ingest all watchlist symbols, validate OHLCV, save raw & SQLite, emit quality report."""
     init_db(db_path)
@@ -180,7 +181,8 @@ def run_ingestion(
         "per_symbol": symbol_reports,
     }
 
-    QUALITY_REPORT_PATH.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    quality_report_path.parent.mkdir(parents=True, exist_ok=True)
+    quality_report_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     # Export real verified data to fallback CSV & small contract fixture CSV
     if export_fixtures and verified_frames:

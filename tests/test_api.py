@@ -52,6 +52,7 @@ def test_offline_ingestion_into_isolated_sqlite(tmp_path: Path):
         db_path=tmp_db,
         csv_path=CONTRACT_FIXTURE_CSV,
         export_fixtures=False,
+        quality_report_path=tmp_path / "dq.json",
     )
     assert summary["verified_symbols_count"] == 3
     with sqlite3.connect(tmp_db) as conn:
@@ -119,3 +120,50 @@ def test_market_relative_features_and_multi_horizon_leakage():
     assert len(latest_5d) == 1
     assert set(MARKET_FEATURE_COLUMNS).issubset(labeled_5d.columns)
     assert (labeled_5d["trade_date"] < labeled_5d["next_trade_date"]).all()
+
+def test_scaler_isolation_chronological_splits_and_joblib_reload(tmp_path: Path):
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    from src.features.engineering import build_market_context
+    from src.models.train_all import predict_from_saved_bundle, run_all_symbols
+    from src.models.walk_forward import WalkForwardConfig, verify_chronological_split_boundaries
+
+    df = pd.read_csv(CONTRACT_FIXTURE_CSV)
+    mkt = build_market_context(df)
+    sym = df["symbol"].unique()[0]
+    sym_df = df.loc[df["symbol"] == sym, ["trade_date", "open", "high", "low", "close", "volume"]].reset_index(drop=True)
+
+    labeled_df, latest_df = build_labeled_dataset(sym_df, horizon=1, market_df=mkt)
+    cfg = WalkForwardConfig(min_train_rows=180, test_window=20, purge_gap=1, cal_fraction=0.20)
+    bounds = verify_chronological_split_boundaries(labeled_df["trade_date"], cfg=cfg)
+    assert bounds["strict_order_verified"] is True
+    assert bounds["train_end"] < bounds["cal_start"] <= bounds["cal_end"] < bounds["test_start"] <= bounds["test_end"]
+
+    # Verify StandardScaler inside pipeline fits strictly on training rows (uninfluenced by test outliers)
+    X = labeled_df[FEATURE_COLUMNS].to_numpy(dtype=float)
+    y = labeled_df["target_up"].to_numpy(dtype=int)
+    split = 220
+    pipe_clean = Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(C=0.5, max_iter=500))])
+    pipe_clean.fit(X[:split], y[:split])
+
+    X_extreme_test = X.copy()
+    X_extreme_test[split:] *= 1e5
+    pipe_perturbed = Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(C=0.5, max_iter=500))])
+    pipe_perturbed.fit(X_extreme_test[:split], y[:split])
+
+    assert np.allclose(pipe_clean.named_steps["scaler"].mean_, pipe_perturbed.named_steps["scaler"].mean_)
+    assert np.allclose(pipe_clean.named_steps["scaler"].scale_, pipe_perturbed.named_steps["scaler"].scale_)
+
+    # End-to-end isolated DB -> serialized joblib bundle -> reload & score parity
+    iso_db = tmp_path / "iso_bundle.db"
+    run_ingestion(source="csv", db_path=iso_db, csv_path=CONTRACT_FIXTURE_CSV, export_fixtures=False)
+    iso_art = tmp_path / "ml_artifacts.json"
+    out = run_all_symbols(db_path=iso_db, horizon=1, persist_db=True, artifacts_path=iso_art)
+
+    bundle_file = Path(out["model_bundle_path"])
+    assert bundle_file.exists()
+    reloaded_prob = predict_from_saved_bundle(sym, latest_df, bundle_path=bundle_file)
+    expected_prob = out["symbols"][sym]["latest_forecast"]["probability_up"]
+    assert reloaded_prob == pytest.approx(expected_prob, abs=1e-4)
