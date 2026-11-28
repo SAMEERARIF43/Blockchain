@@ -50,7 +50,8 @@ function binCalibration(signals: HistoricalSignal[]) {
   })
   return bins
     .map((b) => {
-      if (b.predicted.length === 0) return null
+      // Need both predicted and observed data to compute calibration
+      if (b.predicted.length === 0 || b.observed.length === 0) return null
       const meanPredicted =
         b.predicted.reduce((a, b) => a + b, 0) / b.predicted.length
       const observedUpRate =
@@ -142,6 +143,11 @@ const ProbabilityTrajectory = memo(function ProbabilityTrajectory({
       <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider mb-3">
         Probability Trajectory
       </h3>
+      {data.length === 0 ? (
+        <div className="h-48 w-full flex items-center justify-center">
+          <p className="text-xs text-slate-500">No resolved signals yet.</p>
+        </div>
+      ) : (
       <div className="h-48 w-full">
         <ResponsiveContainer>
           <LineChart
@@ -187,6 +193,7 @@ const ProbabilityTrajectory = memo(function ProbabilityTrajectory({
           </LineChart>
         </ResponsiveContainer>
       </div>
+      )}
       <div className="flex gap-4 text-[10px] mt-2">
         <div className="flex items-center gap-1">
           <span className="w-2 h-2 rounded-full bg-green-500" />
@@ -216,6 +223,11 @@ const ReliabilityDiagram = memo(function ReliabilityDiagram({
       <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider mb-3">
         Reliability Diagram
       </h3>
+      {points.length === 0 ? (
+        <div className="h-48 w-full flex items-center justify-center">
+          <p className="text-xs text-slate-500">No resolved signals to calibrate yet.</p>
+        </div>
+      ) : (
       <div className="h-48 w-full">
         <ResponsiveContainer>
           <ScatterChart
@@ -284,6 +296,7 @@ const ReliabilityDiagram = memo(function ReliabilityDiagram({
           </ScatterChart>
         </ResponsiveContainer>
       </div>
+      )}
       <p className="text-[10px] text-slate-500 mt-2">
         Dots near the diagonal mean predicted probability matches observed up-rate.
       </p>
