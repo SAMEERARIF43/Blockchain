@@ -2,15 +2,15 @@
 // Usage: npm run dev   (run from the repository root)
 //
 // Spawns:
-//   - FastAPI (uvicorn) on http://localhost:$API_PORT   (cwd: apps/api)
-//   - Next.js on http://localhost:3000                 (cwd: apps/web)
+//   - FastAPI (uvicorn) on http://localhost:$API_PORT   (cwd: backend)
+//   - Next.js on http://localhost:3000                 (cwd: frontend)
 
 const { spawn } = require("child_process")
 const path = require("path")
 
 const ROOT = path.resolve(__dirname, "..")
-const API_DIR = path.join(ROOT, "apps", "api")
-const WEB_DIR = path.join(ROOT, "apps", "web")
+const API_DIR = path.join(ROOT, "backend")
+const WEB_DIR = path.join(ROOT, "frontend")
 
 // Load .env manually (API_PORT, API_ALLOWED_ORIGIN, NEXT_PUBLIC_API_BASE_URL)
 function loadEnv() {
@@ -29,7 +29,7 @@ function loadEnv() {
 }
 
 const env = loadEnv()
-const API_PORT = env.API_PORT || "8080"
+const API_PORT = env.API_PORT || "8090"
 
 // Locate the venv python (Windows: .venv/Scripts/python.exe, Unix: .venv/bin/python)
 function venvPython() {
