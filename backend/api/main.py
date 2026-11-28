@@ -1,5 +1,6 @@
 import json
 from typing import Optional
+from pydantic import ValidationError
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -154,7 +155,11 @@ def query_signals_get(
     symbols: str = Query(..., description="Comma-separated PSX tickers (1-20), e.g. OGDC,LUCK,HBL")
 ):
     raw_list = [s for s in symbols.split(",") if s.strip()]
-    validated = SignalQueryRequest(symbols=raw_list)
+    try:
+        validated = SignalQueryRequest(symbols=raw_list)
+    except ValidationError as exc:
+        detail = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+        raise HTTPException(status_code=422, detail=detail) from exc
     return _fetch_signals_for_symbols(validated.symbols)
 
 
