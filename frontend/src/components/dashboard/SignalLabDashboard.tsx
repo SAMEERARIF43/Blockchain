@@ -182,7 +182,6 @@ export default function SignalLabDashboard() {
 
   function selectSymbol(symbol: string) {
     setActiveSymbol(symbol)
-    setSignalPanelOpen(true)
   }
 
   const retryHistory = useCallback(async () => {
@@ -219,7 +218,6 @@ export default function SignalLabDashboard() {
     <main className="app-shell">
       <section className="hero-panel">
         <div className="hero-copy">
-          <span className="eyebrow">PSX · Daily research dashboard</span>
           <h1>Understand the signal.<br /><span>See the evidence.</span></h1>
           <p>Explore delayed end-of-day Pakistan Stock Exchange data, one-day probability estimates, and how historical predictions performed.</p>
         </div>
@@ -229,8 +227,6 @@ export default function SignalLabDashboard() {
           <p>No execution or investment advice</p>
         </div>
       </section>
-
-      <LearningGuide />
 
       <section className="trust-strip" aria-label="Model and data details">
         <div><span>Active model</span><strong title={activeModel}>{activeModel}</strong></div>
@@ -256,8 +252,7 @@ export default function SignalLabDashboard() {
           <section className="card active-symbol-card">
             <div className="active-symbol-heading">
               <div>
-                <span className="eyebrow">{activeStock?.sector ?? "PSX listed equity"}</span>
-                <h2>{activeStock?.symbol ?? "Select a symbol"} <span>{activeStock?.name}</span></h2>
+                <h2>{activeStock?.symbol ?? "Select a symbol"} <span>{activeStock ? `${activeStock.name} · ${activeStock.sector}` : ""}</span></h2>
               </div>
               <span className="data-chip">Price history · {range}</span>
             </div>
@@ -296,7 +291,6 @@ export default function SignalLabDashboard() {
             <section className="card current-signal-card">
               <div className="section-heading">
                 <div>
-                  <span className="eyebrow">Latest model output</span>
                   <h2>Today’s estimate</h2>
                 </div>
                 <span className={`signal-pill ${activeSignal?.direction === "UP" ? "up" : activeSignal?.direction === "DOWN" ? "down" : "neutral"}`}>
@@ -310,6 +304,9 @@ export default function SignalLabDashboard() {
                     <div><span>Probability down</span><strong>{(activeSignal.probability_down * 100).toFixed(1)}%</strong></div>
                   </div>
                   <p className="fine-print">Issued {activeSignal.signal_date} · {activeSignal.status === "new" ? "Outcome pending" : "Historical result available"}</p>
+                  <button type="button" className="button-secondary" onClick={() => setSignalPanelOpen(true)}>
+                    View signal details
+                  </button>
                 </>
               ) : (
                 <p className="empty-note">
@@ -333,6 +330,8 @@ export default function SignalLabDashboard() {
       </div>
 
       {watchlistError && <p className="watchlist-error" role="status">{watchlistError}</p>}
+
+      <LearningGuide />
 
       <footer className="research-footer">
         <p><strong>Research and education only.</strong> Estimates are uncertain, historical results do not predict future outcomes, and this tool is not financial advice or a recommendation to buy or sell.</p>

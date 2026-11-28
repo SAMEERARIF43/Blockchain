@@ -22,12 +22,9 @@ const stages = [
 
 export default function LearningGuide() {
   return (
-    <details className="guide-card" open>
+    <details className="guide-card">
       <summary className="guide-summary">
-        <span>
-          <span className="eyebrow">A transparent research pipeline</span>
-          <span className="guide-title">How PSX Signal Lab works</span>
-        </span>
+        <span className="guide-title">How PSX Signal Lab works</span>
         <span className="guide-action">Show / hide guide</span>
       </summary>
       <div className="guide-content">

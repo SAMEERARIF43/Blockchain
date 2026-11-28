@@ -112,7 +112,7 @@ export default function PriceChart({
       layout: {
         background: { type: ColorType.Solid, color: initialPalette.background },
         textColor: initialPalette.text,
-        fontSize: 10,
+        fontSize: 11,
       },
       grid: {
         vertLines: { color: initialPalette.grid },
@@ -123,7 +123,8 @@ export default function PriceChart({
       rightPriceScale: { scaleMargins: { top: 0.12, bottom: 0.23 }, borderVisible: false },
       leftPriceScale: { borderVisible: false },
       timeScale: { timeVisible: true, borderVisible: false },
-      handleScroll: { vertTouchDrag: false, horzTouchDrag: false, mouseWheel: false },
+      handleScroll: { vertTouchDrag: false, horzTouchDrag: true, mouseWheel: true },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
       crosshair: {
         mode: 1,
         vertLine: { color: initialPalette.crosshair, width: 1, style: 2 },

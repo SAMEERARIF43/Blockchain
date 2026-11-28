@@ -43,7 +43,6 @@ export default function ConfidenceExplorer({ signal, history }: ConfidenceExplor
     <section className="card confidence-card" aria-labelledby="confidence-heading">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">Probability, not certainty</span>
           <h2 id="confidence-heading">Signal confidence</h2>
         </div>
         {signal && <span className="data-chip">{signal.symbol} · {signal.signal_date}</span>}

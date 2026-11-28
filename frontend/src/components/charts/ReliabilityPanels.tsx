@@ -79,7 +79,7 @@ const ValidationMetrics = memo(function ValidationMetrics({
   return (
     <section className="card analytics-card">
       <div className="section-heading">
-        <div><span className="eyebrow">Historical evaluation</span><h2>Validation metrics</h2></div>
+        <div><h2>Validation metrics</h2></div>
         <span className="data-chip">{reliability?.horizon ?? "1d"}</span>
       </div>
       <div className="metric-grid">
@@ -128,7 +128,7 @@ const ProbabilityTrajectory = memo(function ProbabilityTrajectory({
   return (
     <section className="card analytics-card">
       <div className="section-heading">
-        <div><span className="eyebrow">Signal history</span><h2>Predicted probability</h2></div>
+        <div><h2>Predicted probability</h2></div>
         <span className="data-chip">Up probability</span>
       </div>
       {data.length === 0 ? <p className="empty-note">No historical probability points are available.</p> : (
@@ -137,8 +137,8 @@ const ProbabilityTrajectory = memo(function ProbabilityTrajectory({
             <ResponsiveContainer>
               <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="date" tick={{ fontSize: 9, fill: "var(--text-muted)" }} tickFormatter={(value) => String(value).slice(5)} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 9, fill: "var(--text-muted)" }} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickFormatter={(value) => String(value).slice(5)} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
                 <Tooltip content={({ active, payload }) => {
                   const point = payload?.[0]?.payload
                   if (!active || !point) return null
@@ -172,7 +172,7 @@ const ReliabilityDiagram = memo(function ReliabilityDiagram({
   return (
     <section className="card analytics-card">
       <div className="section-heading">
-        <div><span className="eyebrow">Probability quality</span><h2>Calibration chart</h2></div>
+        <div><h2>Calibration chart</h2></div>
         <span className="data-chip">Predicted vs. observed</span>
       </div>
       {points.length === 0 ? <p className="empty-note">Resolved signals are needed to draw calibration bins.</p> : (
@@ -181,8 +181,8 @@ const ReliabilityDiagram = memo(function ReliabilityDiagram({
             <ResponsiveContainer>
               <ScatterChart margin={{ top: 8, right: 14, bottom: 8, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis type="number" dataKey="x" name="Predicted" domain={[0, 100]} tick={{ fontSize: 9, fill: "var(--text-muted)" }} />
-                <YAxis type="number" dataKey="y" name="Observed" domain={[0, 100]} tick={{ fontSize: 9, fill: "var(--text-muted)" }} />
+                <XAxis type="number" dataKey="x" name="Predicted" domain={[0, 100]} tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                <YAxis type="number" dataKey="y" name="Observed" domain={[0, 100]} tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
                 <Tooltip content={({ active, payload }) => {
                   const point = payload?.[0]?.payload
                   if (!active || !point) return null
@@ -218,7 +218,6 @@ export default function ReliabilityPanels({ symbol, reliability, history }: Reli
   return (
     <div className="analytics-section">
       <div className="analytics-title">
-        <span className="eyebrow">Evidence, not promises</span>
         <h2>{symbol ? `${symbol} model evaluation` : "Model evaluation"}</h2>
       </div>
       <div className="analytics-grid">

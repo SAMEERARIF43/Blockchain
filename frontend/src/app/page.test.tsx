@@ -133,8 +133,8 @@ describe("HomePage", () => {
     await waitFor(() => {
       expect(within(screen.getByRole("list")).getByText("Oil and Gas Development Corporation")).toBeInTheDocument()
     })
-    // Click the stock row which triggers onSelectSymbol
-    fireEvent.click(within(screen.getByRole("list")).getByText("Oil and Gas Development Corporation").closest("li")!)
+    // Click the stock row's main button which triggers onSelectSymbol
+    fireEvent.click(within(screen.getByRole("list")).getByRole("button", { name: /Oil and Gas Development/ }))
   }
 
   it("renders stocks after load", async () => {
@@ -144,6 +144,15 @@ describe("HomePage", () => {
       expect(symbolList.getByText("Oil and Gas Development Corporation")).toBeInTheDocument()
       expect(symbolList.getByText("Habib Bank Limited")).toBeInTheDocument()
     })
+  })
+
+  it("places the pipeline guide after the dashboard analysis", async () => {
+    render(<HomePage />)
+    const featureHeading = await screen.findByRole("heading", { name: "Feature breakdown" })
+    const guide = screen.getByText("How PSX Signal Lab works").closest("details")
+    const featureSection = featureHeading.closest("section")
+    expect(guide).not.toBeNull()
+    expect(featureSection && guide && (featureSection.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy()
   })
 
   it("shows retry button when stocks fail to load", async () => {
@@ -170,13 +179,19 @@ describe("HomePage", () => {
     expect(screen.getAllByText("3M").length).toBeGreaterThan(0)
   })
 
-  it("opens signal details with disclaimer after stock selection", async () => {
+  it("opens signal details with disclaimer from the explicit action", async () => {
     vi.mocked(useWatchlist).mockReturnValue({
       ...baseWatchlist,
       symbols: ["OGDC"],
     })
     render(<HomePage />)
     await selectOgdcStock()
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /View signal details/ })).toBeInTheDocument()
+    })
+    // Selecting a symbol no longer opens the dialog automatically
+    expect(screen.queryByText("Signal details")).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: /View signal details/ }))
     await waitFor(() => {
       expect(screen.getByText(/AI estimate for education, not financial advice/)).toBeInTheDocument()
     })
@@ -191,6 +206,10 @@ describe("HomePage", () => {
     })
     render(<HomePage />)
     await selectOgdcStock()
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /View signal details/ })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole("button", { name: /View signal details/ }))
     await waitFor(() => {
       expect(screen.getByText("Signal details")).toBeInTheDocument()
     })

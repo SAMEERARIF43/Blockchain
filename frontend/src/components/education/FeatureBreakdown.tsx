@@ -143,13 +143,6 @@ function buildFeatures(candles: Candle[]) {
       term: "Volume activity",
     }],
   })
-  groups.push({
-    title: "Market Context",
-    features: [
-      { label: "Market Breadth", value: "Not provided by API", status: "Market-wide series unavailable", tone: "neutral", term: "Market Breadth" },
-      { label: "Beta 20d", value: "Not provided by API", status: "Market-wide series unavailable", tone: "neutral", term: "Beta 20d" },
-    ],
-  })
   return groups
 }
 
@@ -160,7 +153,6 @@ export default function FeatureBreakdown({ candles }: FeatureBreakdownProps) {
     <section className="card" aria-labelledby="features-heading">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">Indicators from available price history</span>
           <h2 id="features-heading">Feature breakdown</h2>
         </div>
         <span className="data-chip">Derived · not trade instructions</span>

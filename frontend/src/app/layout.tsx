@@ -1,7 +1,15 @@
 import type { Metadata } from "next"
 import Script from "next/script"
+import { IBM_Plex_Sans } from "next/font/google"
 import ThemeToggle from "@/components/ui/ThemeToggle"
 import "./globals.css"
+
+const plexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   title: "PSX Signal Lab | Research Dashboard",
@@ -22,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={plexSans.variable} suppressHydrationWarning>
       <head>
         <Script id="theme-bootstrap" strategy="beforeInteractive">{themeBootstrap}</Script>
       </head>
