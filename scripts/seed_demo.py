@@ -5,19 +5,29 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from src.data.ingest import FALLBACK_CSV, run_ingestion
+from src.data.ingest import FALLBACK_CSV, QUALITY_REPORT_PATH, run_ingestion
 from src.db.database import DEFAULT_DB_PATH
-from src.models.train_all import run_all_symbols
+from src.models.train_all import ARTIFACTS_PATH, run_all_symbols
 
 
-def seed_demo(db_path: Path = DEFAULT_DB_PATH, csv_path: Path = FALLBACK_CSV) -> dict:
+def seed_demo(
+    db_path: Path = DEFAULT_DB_PATH,
+    csv_path: Path = FALLBACK_CSV,
+    quality_report_path: Path | None = None,
+    artifacts_path: Path | None = None,
+) -> dict:
+    is_custom_db = Path(db_path) != Path(DEFAULT_DB_PATH)
+    dq_out = quality_report_path or (Path(db_path).parent / "data_quality_report.json" if is_custom_db else QUALITY_REPORT_PATH)
+    art_out = artifacts_path or (Path(db_path).parent / "ml_artifacts.json" if is_custom_db else ARTIFACTS_PATH)
+
     ingest_summary = run_ingestion(
         source="csv",
         db_path=db_path,
         csv_path=csv_path,
         export_fixtures=False,
+        quality_report_path=dq_out,
     )
-    train_summary = run_all_symbols(db_path=db_path)
+    train_summary = run_all_symbols(db_path=db_path, artifacts_path=art_out)
     return {
         "db_path": str(db_path),
         "data_as_of": ingest_summary["data_as_of"],
