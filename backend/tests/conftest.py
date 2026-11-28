@@ -6,9 +6,25 @@ fixtures, so tests stay deterministic whether or not data/psx_signal_lab.db
 has been seeded on this machine.
 """
 
+import json
 import os
 import tempfile
+from pathlib import Path
 
-os.environ["PSX_DB_PATH"] = os.path.join(
+import pytest
+
+os.environ["PSX_LIVE_DB_PATH"] = os.path.join(
     tempfile.gettempdir(), "psx_signal_lab_tests_nonexistent.db"
 )
+
+FIXTURE_DIR = Path(__file__).resolve().parents[2] / "fixtures"
+
+
+def load_fixture(name: str):
+    return json.loads((FIXTURE_DIR / name).read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    """Run anyio-marked tests on asyncio only."""
+    return "asyncio"

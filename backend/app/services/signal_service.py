@@ -2,13 +2,13 @@
 
 from typing import List
 
-from app.repositories.fixture_repo import (
+from backend.app.repositories.fixture_repo import (
     get_current_signals,
     get_historical_signals,
     get_model_version,
     get_signal_data_as_of,
 )
-from app.schemas.signal import (
+from backend.app.schemas.signal import (
     SignalItem,
     SignalsQueryResponse,
     HistoricalSignal,

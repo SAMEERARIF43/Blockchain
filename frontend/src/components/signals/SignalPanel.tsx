@@ -1,11 +1,8 @@
 "use client"
 
 import { useCallback, useEffect } from "react"
-
-import type { ReliabilityResponse } from "@/types/api"
-import type { SignalItem } from "@/types/api"
-
-const DISCLAIMER = "AI estimate for education, not financial advice."
+import type { ReliabilityResponse, SignalItem } from "@/types/api"
+import InfoTip from "@/components/ui/InfoTip"
 
 interface SignalPanelProps {
   signal: SignalItem
@@ -13,28 +10,21 @@ interface SignalPanelProps {
   onClose: () => void
 }
 
-function hitRateText(rel: ReliabilityResponse | null): string {
-  if (!rel) return "No reliability data yet."
-  if (rel.sample_size == null || rel.sample_size < 30) {
-    return `Not enough resolved signals yet (${rel.sample_size}).`
+function hitRateText(reliability: ReliabilityResponse | null): string {
+  if (!reliability || reliability.hit_rate === null) return "No resolved-signal hit rate is available yet."
+  if (reliability.sample_size < 30) {
+    return `Early estimate: ${Math.round(reliability.hit_rate * 100)}% across ${reliability.sample_size} resolved signals. Small samples are especially uncertain.`
   }
-  const pct = Math.round((rel.hit_rate ?? 0) * 100)
-  return `Past accuracy of similar signals: ${pct}% from ${rel.sample_size} resolved out-of-sample signals.`
+  return `Historical hit rate: ${Math.round(reliability.hit_rate * 100)}% across ${reliability.sample_size} resolved out-of-sample signals.`
 }
 
-export default function SignalPanel({
-  signal,
-  reliability,
-  onClose,
-}: SignalPanelProps) {
-  const isUp = signal.direction === "UP"
+export default function SignalPanel({ signal, reliability, onClose }: SignalPanelProps) {
+  const isNeutral = signal.direction !== "UP" && signal.direction !== "DOWN"
+  const direction = signal.direction === "UP" ? "Likely up" : signal.direction === "DOWN" ? "Likely down" : "No clear direction"
 
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    },
-    [onClose],
-  )
+  const handleKeyDown = useCallback((event: KeyboardEvent) => {
+    if (event.key === "Escape") onClose()
+  }, [onClose])
 
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown)
@@ -42,84 +32,37 @@ export default function SignalPanel({
   }, [handleKeyDown])
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-end justify-end p-4 pointer-events-none"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Signal status"
-    >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto"
-        onClick={onClose}
-      />
-      <div
-        className="pointer-events-auto w-full max-w-md bg-slate-900 rounded-xl border border-slate-700 shadow-2xl p-4 m-2 mb-6 flex flex-col gap-3"
-      >
-        <div className="flex items-center justify-between">
-          <button
-            onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            aria-label="Close signal panel"
-          >
-            <span className="block w-4 h-4" dangerouslySetInnerHTML={{ __html: "&times;" }} />
-          </button>
+    <div className="signal-dialog-backdrop" role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose()
+    }}>
+      <section className="signal-dialog" role="dialog" aria-modal="true" aria-labelledby="signal-dialog-title">
+        <div className="signal-dialog-heading">
+          <div>
+            <span className="eyebrow">Model output · {signal.symbol}</span>
+            <h2 id="signal-dialog-title">Signal details</h2>
+          </div>
+          <button type="button" className="dialog-close" onClick={onClose} aria-label="Close signal details">×</button>
         </div>
-
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-[10px] font-bold text-green-400 uppercase tracking-wider">
-            Signal Active
+        <div className="signal-dialog-status">
+          <span className={`signal-pill ${signal.direction === "UP" ? "up" : signal.direction === "DOWN" ? "down" : "neutral"}`}>
+            {isNeutral ? "Filtered · no clear direction" : direction}
           </span>
-          <span className="text-[10px] font-mono text-slate-400">{signal.signal_date}</span>
-          <span
-            className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${
-              signal.status === "new"
-                ? "bg-blue-900/20 border-blue-500/30 text-blue-400"
-                : "bg-amber-900/20 border-amber-500/30 text-amber-400"
-            }`}
-          >
-            {signal.status === "new" ? "PENDING" : "RESOLVED"} ({signal.model_version.replace("psx-", "").slice(0, 4)})
-          </span>
+          <span className="data-chip">{signal.status === "new" ? "Outcome pending" : "Resolved"}</span>
         </div>
-
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">Direction</span>
-            <span
-              className={`font-bold text-slate-100 ${isUp ? "text-green-400" : "text-red-400"}`}
-            >
-              Likely {isUp ? "UP" : "DOWN"}
-            </span>
-            <span className="text-slate-500 font-mono">
-              ({Math.round(signal.probability_up * 100)}%)
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">Evaluation Horizon</span>
-            <span className="text-slate-300 font-mono">
-              5 trading days past-signal
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">Data as of</span>
-            <span className="text-slate-300 font-mono">{signal.data_as_of}</span>
-          </div>
+        <div className="dialog-metrics">
+          <div><span>Probability up</span><strong>{(signal.probability_up * 100).toFixed(1)}%</strong></div>
+          <div><span>Probability down</span><strong>{(signal.probability_down * 100).toFixed(1)}%</strong></div>
+          <div><span>Forecast horizon</span><strong>1 trading day</strong></div>
+          <div><span>Signal date</span><strong>{signal.signal_date}</strong></div>
         </div>
-
-        <div className="pt-2 border-t border-slate-700">
-          <p className="text-[10px] text-amber-400 italic mb-2">{hitRateText(reliability)}</p>
-          <p className="text-[10px] text-amber-400 italic">{DISCLAIMER}</p>
+        <div className="dialog-explanation">
+          <p>These are model probabilities for the next trading day, not certainty. Predictions near 50% are marked neutral because the model has little directional separation.</p>
+          <div className="dialog-hit-rate">{hitRateText(reliability)} <InfoTip term="Hit Rate" /></div>
+          <p>Model: <strong>{signal.model_version}</strong> · Data as of: <strong>{signal.data_as_of}</strong></p>
         </div>
-
-        <div className="mt-2 flex justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-1.5 bg-blue-600 text-white text-[10px] rounded hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            Dismiss
-          </button>
-        </div>
-      </div>
+        <p className="dialog-disclaimer">AI estimate for education, not financial advice. Research use only.</p>
+        <button type="button" className="dialog-dismiss" onClick={onClose}>Dismiss</button>
+      </section>
     </div>
   )
 }

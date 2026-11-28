@@ -1,1 +1,1 @@
-"""API tests for PSX Signal Lab (Chunk 2)."""
+"""Regression tests for the PSX Signal Lab backend APIs."""

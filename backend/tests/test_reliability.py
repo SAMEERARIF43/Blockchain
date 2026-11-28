@@ -1,9 +1,18 @@
 """Reliability endpoint tests."""
 
+import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+from backend.app.main import app
+from backend.tests.conftest import load_fixture
 
 client = TestClient(app)
+
+
+def _low_sample_symbol() -> str | None:
+    for item in load_fixture("reliability.json")["reliability"]:
+        if int(item.get("sample_size", 0)) < 30:
+            return item["symbol"]
+    return None
 
 
 def test_reliability_ogdc_returns_metrics():
@@ -16,12 +25,14 @@ def test_reliability_ogdc_returns_metrics():
 
 
 def test_reliability_low_sample_returns_null_hit_rate():
-    # BOP has sample_size=8 (< 30) so hit_rate should be null
-    response = client.get("/api/v1/signals/BOP/reliability")
+    sym = _low_sample_symbol()
+    if sym is None:
+        pytest.skip("no low-sample symbol in reliability fixture")
+    response = client.get(f"/api/v1/signals/{sym}/reliability")
     assert response.status_code == 200
     data = response.json()
-    assert data["symbol"] == "BOP"
-    assert data["sample_size"] == 8
+    assert data["symbol"] == sym
+    assert data["sample_size"] < 30
     assert data["hit_rate"] is None
 
 

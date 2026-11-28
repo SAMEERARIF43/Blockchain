@@ -40,8 +40,8 @@ if (!fs.existsSync(path.join(outDir, "index.html"))) {
   process.exit(1)
 }
 
-const py = spawn(venvPython(), ["-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", PORT], {
-  cwd: API_DIR,
+const py = spawn(venvPython(), ["-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", PORT], {
+  cwd: ROOT,
   stdio: "inherit",
   env,
 })

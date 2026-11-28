@@ -21,6 +21,8 @@ vi.mock("lightweight-charts", () => ({
     addHistogramSeries: vi.fn(() => ({ setData: vi.fn() })),
     addLineSeries: vi.fn(() => ({ setData: vi.fn() })),
     priceScale: vi.fn(() => ({ applyOptions: vi.fn() })),
+    subscribeCrosshairMove: vi.fn(),
+    unsubscribeCrosshairMove: vi.fn(),
     applyOptions: vi.fn(),
     remove: vi.fn(),
   })),
@@ -122,7 +124,7 @@ describe("buildMarkers (signal arrows)", () => {
     expect(markers[1].position).toBe("aboveBar")
   })
 
-  it("shows probability label on resolved markers, not on pending", () => {
+  it("keeps labels out of the chart to avoid clutter; probabilities are shown on hover", () => {
     const signals = [
       {
         signal_date: "2026-01-20",
@@ -142,8 +144,8 @@ describe("buildMarkers (signal arrows)", () => {
       },
     ]
     const markers = buildMarkers(signals)
-    expect(markers[0].text).toBe("63%")
-    expect(markers[1].text).toBeUndefined()
+    expect(markers[0]).not.toHaveProperty("text")
+    expect(markers[1]).not.toHaveProperty("text")
   })
 })
 
@@ -210,8 +212,8 @@ describe("PriceChart range buttons", () => {
         range="6M"
       />,
     )
-    expect(screen.getByText("6M")).toHaveClass("bg-blue-600")
-    expect(screen.getByText("3M")).not.toHaveClass("bg-blue-600")
+    expect(screen.getByText("6M")).toHaveClass("active")
+    expect(screen.getByText("3M")).not.toHaveClass("active")
   })
 
   it("renders empty candles without crashing", () => {

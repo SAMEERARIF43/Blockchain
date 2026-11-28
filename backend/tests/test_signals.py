@@ -1,9 +1,14 @@
 """Signals endpoint tests."""
 
 from fastapi.testclient import TestClient
-from app.main import app
+from backend.app.main import app
+from backend.tests.conftest import load_fixture
 
 client = TestClient(app)
+
+_SIGNALS_FIXTURE = load_fixture("signals.json")
+DATA_AS_OF = _SIGNALS_FIXTURE["data_as_of"]
+MODEL_VERSION = _SIGNALS_FIXTURE["model_version"]
 
 
 def test_signals_query_returns_only_requested_symbols():
@@ -14,8 +19,8 @@ def test_signals_query_returns_only_requested_symbols():
     data = response.json()
     returned_symbols = [s["symbol"] for s in data["signals"]]
     assert returned_symbols == ["OGDC", "HBL"]
-    assert data["as_of"] == "2026-01-28"
-    assert data["model_version"] == "psx-logreg-1d-20260128"
+    assert data["as_of"] == DATA_AS_OF
+    assert data["model_version"] == MODEL_VERSION
     assert data["disclaimer"] == "AI estimate for education, not financial advice."
     for s in data["signals"]:
         assert "signal_date" in s

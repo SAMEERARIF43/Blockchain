@@ -44,8 +44,8 @@ function venvPython() {
 const apiPy = venvPython()
 
 // Start uvicorn WITH --reload (slower on Windows; use `npm run dev` normally).
-const api = spawn(apiPy, ["-m", "uvicorn", "app.main:app", "--port", API_PORT, "--reload"], {
-  cwd: API_DIR,
+const api = spawn(apiPy, ["-m", "uvicorn", "backend.app.main:app", "--port", API_PORT, "--reload"], {
+  cwd: ROOT,
   stdio: "inherit",
   env: { ...process.env, ...env },
 })

@@ -17,13 +17,16 @@ from pathlib import Path
 from typing import Any, Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_DB_PATH = Path(os.getenv("PSX_DB_PATH", REPO_ROOT / "data" / "psx_signal_lab.db"))
+DEFAULT_DB_PATH = Path(REPO_ROOT / "data" / "psx_signal_lab.db")
 
 _DIR_TO_DIR = {"likely_up": "UP", "likely_down": "DOWN", "no_clear_direction": "FLAT"}
 
 
 def _db_path() -> Path:
-    env = os.getenv("PSX_DB_PATH")
+    # PSX_LIVE_DB_PATH overrides only the API read path; PSX_DB_PATH is shared
+    # with backend.db.database (the training pipeline) and is honored as a
+    # fallback so both stay configurable.
+    env = os.getenv("PSX_LIVE_DB_PATH") or os.getenv("PSX_DB_PATH")
     return Path(env) if env else DEFAULT_DB_PATH
 
 

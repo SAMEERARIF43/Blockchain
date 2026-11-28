@@ -2,14 +2,13 @@
 // Usage: npm run dev   (run from the repository root)
 //
 // Spawns:
-//   - FastAPI (uvicorn) on http://localhost:$API_PORT   (cwd: backend)
+//   - FastAPI (uvicorn) on http://localhost:$API_PORT   (cwd: repo root)
 //   - Next.js on http://localhost:3000                 (cwd: frontend)
 
 const { spawn } = require("child_process")
 const path = require("path")
 
 const ROOT = path.resolve(__dirname, "..")
-const API_DIR = path.join(ROOT, "backend")
 const WEB_DIR = path.join(ROOT, "frontend")
 
 // Load .env manually (API_PORT, API_ALLOWED_ORIGIN, NEXT_PUBLIC_API_BASE_URL)
@@ -34,8 +33,8 @@ const API_PORT = env.API_PORT || "8090"
 // Locate the venv python (Windows: .venv/Scripts/python.exe, Unix: .venv/bin/python)
 function venvPython() {
   const fs = require("fs")
-  const winPy = path.join(API_DIR, ".venv", "Scripts", "python.exe")
-  const unixPy = path.join(API_DIR, ".venv", "bin", "python")
+  const winPy = path.join(ROOT, ".venv", "Scripts", "python.exe")
+  const unixPy = path.join(ROOT, ".venv", "bin", "python")
   if (fs.existsSync(winPy)) return winPy
   if (fs.existsSync(unixPy)) return unixPy
   return "python"
@@ -45,8 +44,8 @@ const apiPy = venvPython()
 
 // Start uvicorn WITHOUT --reload by default (--reload causes file-watcher storms on Windows).
 // Use `npm run dev:reload` for the reload variant.
-const api = spawn(apiPy, ["-m", "uvicorn", "app.main:app", "--port", API_PORT], {
-  cwd: API_DIR,
+const api = spawn(apiPy, ["-m", "uvicorn", "backend.app.main:app", "--port", API_PORT], {
+  cwd: ROOT,
   stdio: "inherit",
   env: { ...process.env, ...env },
 })

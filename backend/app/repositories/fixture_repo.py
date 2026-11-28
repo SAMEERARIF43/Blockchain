@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from app.repositories import live_repo
+from backend.app.repositories import live_repo
 
 FIXTURE_DIR = Path(__file__).resolve().parent.parent.parent.parent / "fixtures"
 

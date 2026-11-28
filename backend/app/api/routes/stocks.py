@@ -1,7 +1,7 @@
 """Stock routes — GET /api/v1/stocks"""
 
 from fastapi import APIRouter
-from app.services.stock_service import list_stocks
+from backend.app.services.stock_service import list_stocks
 
 router = APIRouter()
 

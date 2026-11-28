@@ -1,8 +1,8 @@
 """Price routes — GET /api/v1/stocks/{symbol}/prices"""
 
 from fastapi import APIRouter, Path, Query, HTTPException
-from app.services.price_service import get_price_history
-from app.repositories.fixture_repo import get_stocks
+from backend.app.services.price_service import get_price_history
+from backend.app.repositories.fixture_repo import get_stocks
 
 router = APIRouter()
 

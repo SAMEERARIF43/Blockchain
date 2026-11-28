@@ -4,7 +4,6 @@
 
 import type {
   ApiError,
-  Candle,
   PriceResponse,
   ReliabilityResponse,
   SignalsQueryResponse,

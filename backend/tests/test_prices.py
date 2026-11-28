@@ -1,9 +1,13 @@
 """Price endpoint tests."""
 
+import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+from backend.app.main import app
+from backend.tests.conftest import FIXTURE_DIR, load_fixture
 
 client = TestClient(app)
+
+DATA_AS_OF = load_fixture("stocks.json")["data_as_of"]
 
 
 def test_prices_ogdc_1m_returns_data():
@@ -13,7 +17,7 @@ def test_prices_ogdc_1m_returns_data():
     assert data["symbol"] == "OGDC"
     assert data["range"] == "1M"
     assert len(data["candles"]) > 0
-    assert data["data_as_of"] == "2026-01-28"
+    assert data["data_as_of"] == DATA_AS_OF
 
 
 def test_prices_1m_fewer_rows_than_1y():
@@ -36,7 +40,7 @@ def test_prices_no_data_after_data_as_of():
     assert response.status_code == 200
     dates = [c["date"] for c in response.json()["candles"]]
     for d in dates:
-        assert d <= "2026-01-28"
+        assert d <= DATA_AS_OF
 
 
 def test_prices_unknown_symbol_returns_error():
@@ -49,8 +53,12 @@ def test_prices_unknown_symbol_returns_error():
 
 
 def test_prices_known_symbol_no_data_returns_empty_list():
-    # ENGRO is known but has no price fixture -> empty candles, not error
-    response = client.get("/api/v1/stocks/ENGRO/prices")
+    # A known symbol without a price fixture -> empty candles, not error
+    stocks = {s["symbol"] for s in load_fixture("stocks.json")["stocks"]}
+    missing = next((s for s in sorted(stocks) if not (FIXTURE_DIR / f"prices_{s}.json").exists()), None)
+    if missing is None:
+        pytest.skip("every known symbol has a price fixture")
+    response = client.get(f"/api/v1/stocks/{missing}/prices")
     assert response.status_code == 200
     data = response.json()
     assert data["candles"] == []

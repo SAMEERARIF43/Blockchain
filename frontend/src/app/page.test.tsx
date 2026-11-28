@@ -2,12 +2,12 @@
    - stocks load after initial skeleton
    - stocks error shows retry button
    - signal unavailable message when signals fail but prices work
-   - signal panel opens with disclaimer after stock selection
+   - signal details open with disclaimer after stock selection
    - signal panel dismisses on Escape
 */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { render, screen, fireEvent, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react"
 import HomePage from "./page"
 
 const mockStocks = [
@@ -50,6 +50,20 @@ vi.mock("@/hooks/useWatchlist", () => ({
   useWatchlist: vi.fn(),
 }))
 
+vi.mock("lightweight-charts", () => ({
+  createChart: vi.fn(() => ({
+    addCandlestickSeries: vi.fn(() => ({ setData: vi.fn(), setMarkers: vi.fn() })),
+    addHistogramSeries: vi.fn(() => ({ setData: vi.fn() })),
+    addLineSeries: vi.fn(() => ({ setData: vi.fn() })),
+    priceScale: vi.fn(() => ({ applyOptions: vi.fn() })),
+    subscribeCrosshairMove: vi.fn(),
+    unsubscribeCrosshairMove: vi.fn(),
+    applyOptions: vi.fn(),
+    remove: vi.fn(),
+  })),
+  ColorType: { Solid: "solid" },
+}))
+
 import {
   fetchStocks,
   fetchPrices,
@@ -68,7 +82,7 @@ const baseWatchlist = {
   clear: vi.fn(),
   canAdd: true,
   count: 0,
-} as any
+} satisfies ReturnType<typeof useWatchlist>
 
 describe("HomePage", () => {
   beforeEach(() => {
@@ -77,7 +91,7 @@ describe("HomePage", () => {
     vi.mocked(fetchStocks).mockResolvedValue({
       stocks: mockStocks,
       data_as_of: "2026-01-28",
-    } as any)
+    })
     vi.mocked(fetchPrices).mockResolvedValue({
       symbol: "OGDC",
       name: "OGDC",
@@ -87,12 +101,12 @@ describe("HomePage", () => {
         { date: "2026-01-20", open: 100, high: 105, low: 99, close: 102, volume: 1000, sma20: 101, sma50: null },
       ],
       indicators: null,
-    } as any)
+    })
     vi.mocked(fetchSignalHistory).mockResolvedValue({
       symbol: "OGDC",
       horizon: "1d",
       signals: [baseHistorySignal()],
-    } as any)
+    })
     vi.mocked(fetchReliability).mockResolvedValue({
       symbol: "OGDC",
       horizon: "1d",
@@ -101,14 +115,14 @@ describe("HomePage", () => {
       brier_score: 0.214,
       ece: 0.086,
       baseline_accuracy: 0.51,
-    } as any)
+    })
     vi.mocked(fetchSignals).mockResolvedValue({
       as_of: "2026-01-28",
       model_version: "psx-logreg-1d-20260128",
       horizon: "1d",
       signals: [baseSignalItem()],
       disclaimer: "AI estimate for education, not financial advice.",
-    } as any)
+    })
   })
 
   afterEach(() => {
@@ -117,17 +131,18 @@ describe("HomePage", () => {
 
   const selectOgdcStock = async () => {
     await waitFor(() => {
-      expect(screen.getByText("Oil and Gas Development Corporation")).toBeInTheDocument()
+      expect(within(screen.getByRole("list")).getByText("Oil and Gas Development Corporation")).toBeInTheDocument()
     })
     // Click the stock row which triggers onSelectSymbol
-    fireEvent.click(screen.getByText("Oil and Gas Development Corporation").closest("li")!)
+    fireEvent.click(within(screen.getByRole("list")).getByText("Oil and Gas Development Corporation").closest("li")!)
   }
 
   it("renders stocks after load", async () => {
     render(<HomePage />)
     await waitFor(() => {
-      expect(screen.getByText("Oil and Gas Development Corporation")).toBeInTheDocument()
-      expect(screen.getByText("Habib Bank Limited")).toBeInTheDocument()
+      const symbolList = within(screen.getByRole("list"))
+      expect(symbolList.getByText("Oil and Gas Development Corporation")).toBeInTheDocument()
+      expect(symbolList.getByText("Habib Bank Limited")).toBeInTheDocument()
     })
   })
 
@@ -135,7 +150,7 @@ describe("HomePage", () => {
     vi.mocked(fetchStocks).mockRejectedValue(new Error("backend down"))
     render(<HomePage />)
     await waitFor(() => {
-      expect(screen.getByText(/Unable to load stocks/)).toBeInTheDocument()
+      expect(screen.getByText(/Unable to load listed symbols/)).toBeInTheDocument()
     })
     expect(screen.getByRole("button", { name: /Retry/ })).toBeInTheDocument()
   })
@@ -155,7 +170,7 @@ describe("HomePage", () => {
     expect(screen.getAllByText("3M").length).toBeGreaterThan(0)
   })
 
-  it("opens signal panel with disclaimer after stock selection", async () => {
+  it("opens signal details with disclaimer after stock selection", async () => {
     vi.mocked(useWatchlist).mockReturnValue({
       ...baseWatchlist,
       symbols: ["OGDC"],
@@ -165,7 +180,7 @@ describe("HomePage", () => {
     await waitFor(() => {
       expect(screen.getByText(/AI estimate for education, not financial advice/)).toBeInTheDocument()
     })
-    expect(screen.getByText("Signal Active")).toBeInTheDocument()
+    expect(screen.getByText("Signal details")).toBeInTheDocument()
     expect(screen.getByText("Dismiss")).toBeInTheDocument()
   })
 
@@ -177,11 +192,11 @@ describe("HomePage", () => {
     render(<HomePage />)
     await selectOgdcStock()
     await waitFor(() => {
-      expect(screen.getByText("Signal Active")).toBeInTheDocument()
+      expect(screen.getByText("Signal details")).toBeInTheDocument()
     })
     fireEvent.keyDown(document, { key: "Escape" })
     await waitFor(() => {
-      expect(screen.queryByText("Signal Active")).toBeNull()
+      expect(screen.queryByText("Signal details")).toBeNull()
     })
   })
 })

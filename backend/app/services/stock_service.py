@@ -2,8 +2,8 @@
 
 from typing import List
 
-from app.repositories.fixture_repo import get_stocks, get_data_as_of
-from app.schemas.stock import Stock, StocksResponse
+from backend.app.repositories.fixture_repo import get_stocks, get_data_as_of
+from backend.app.schemas.stock import Stock, StocksResponse
 
 
 async def list_stocks() -> StocksResponse:

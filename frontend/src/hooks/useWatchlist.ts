@@ -23,6 +23,8 @@ export function useWatchlist() {
 
   // Load from localStorage on mount (after SSR)
   useEffect(() => {
+    // Apply saved browser data after hydration to keep the server markup stable.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSymbols(loadWatchlist(DEFAULT_SYMBOLS))
     setError(null)
   }, [])

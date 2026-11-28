@@ -11,6 +11,7 @@ class Candle(BaseModel):
     close: float
     volume: int
     sma20: float | None = None
+    sma50: float | None = None
 
 
 class PriceResponse(BaseModel):

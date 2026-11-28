@@ -1,125 +1,125 @@
 {
-  "data_as_of": "2026-01-28",
+  "data_as_of": "2026-11-26",
   "reliability": [
     {
-      "symbol": "OGDC",
-      "sample_size": 38,
-      "hit_rate": 0.57,
-      "brier_score": 0.21,
-      "ece": 0.062,
-      "baseline_accuracy": 0.51
+      "symbol": "BAHL",
+      "sample_size": 247,
+      "hit_rate": 0.5101,
+      "brier_score": 0.2535,
+      "ece": 0.05471,
+      "baseline_accuracy": 0.5157
+    },
+    {
+      "symbol": "EFERT",
+      "sample_size": 274,
+      "hit_rate": 0.5584,
+      "brier_score": 0.2517,
+      "ece": 0.04524,
+      "baseline_accuracy": 0.5157
+    },
+    {
+      "symbol": "FFC",
+      "sample_size": 298,
+      "hit_rate": 0.5268,
+      "brier_score": 0.2517,
+      "ece": 0.034,
+      "baseline_accuracy": 0.5157
     },
     {
       "symbol": "HBL",
-      "sample_size": 31,
-      "hit_rate": 0.63,
-      "brier_score": 0.236,
-      "ece": 0.097,
-      "baseline_accuracy": 0.51
-    },
-    {
-      "symbol": "LUCK",
-      "sample_size": 43,
-      "hit_rate": 0.61,
-      "brier_score": 0.209,
-      "ece": 0.103,
-      "baseline_accuracy": 0.51
-    },
-    {
-      "symbol": "ENGRO",
-      "sample_size": 31,
-      "hit_rate": 0.5,
-      "brier_score": 0.214,
-      "ece": 0.095,
-      "baseline_accuracy": 0.51
-    },
-    {
-      "symbol": "PSO",
-      "sample_size": 40,
-      "hit_rate": 0.55,
-      "brier_score": 0.244,
-      "ece": 0.094,
-      "baseline_accuracy": 0.51
+      "sample_size": 156,
+      "hit_rate": 0.4423,
+      "brier_score": 0.2554,
+      "ece": 0.07393,
+      "baseline_accuracy": 0.5157
     },
     {
       "symbol": "HUBC",
-      "sample_size": 58,
-      "hit_rate": 0.61,
-      "brier_score": 0.237,
-      "ece": 0.074,
-      "baseline_accuracy": 0.51
+      "sample_size": 271,
+      "hit_rate": 0.5055,
+      "brier_score": 0.2541,
+      "ece": 0.05705,
+      "baseline_accuracy": 0.5157
+    },
+    {
+      "symbol": "LUCK",
+      "sample_size": 255,
+      "hit_rate": 0.4902,
+      "brier_score": 0.2555,
+      "ece": 0.06506,
+      "baseline_accuracy": 0.5157
+    },
+    {
+      "symbol": "MARI",
+      "sample_size": 373,
+      "hit_rate": 0.5362,
+      "brier_score": 0.2578,
+      "ece": 0.05837,
+      "baseline_accuracy": 0.5157
     },
     {
       "symbol": "MCB",
-      "sample_size": 33,
-      "hit_rate": 0.56,
-      "brier_score": 0.296,
-      "ece": 0.069,
-      "baseline_accuracy": 0.51
+      "sample_size": 181,
+      "hit_rate": 0.5249,
+      "brier_score": 0.2538,
+      "ece": 0.0529,
+      "baseline_accuracy": 0.5157
     },
     {
-      "symbol": "BAFL",
-      "sample_size": 42,
-      "hit_rate": 0.6,
-      "brier_score": 0.248,
-      "ece": 0.08,
-      "baseline_accuracy": 0.51
+      "symbol": "MEBL",
+      "sample_size": 281,
+      "hit_rate": 0.5516,
+      "brier_score": 0.2498,
+      "ece": 0.04296,
+      "baseline_accuracy": 0.5157
     },
     {
-      "symbol": "NBP",
-      "sample_size": 22,
-      "hit_rate": 0.5,
-      "brier_score": 0.25,
-      "ece": 0.15,
-      "baseline_accuracy": 0.51
+      "symbol": "OGDC",
+      "sample_size": 204,
+      "hit_rate": 0.4755,
+      "brier_score": 0.2545,
+      "ece": 0.03897,
+      "baseline_accuracy": 0.5157
     },
     {
-      "symbol": "FBL",
-      "sample_size": 58,
-      "hit_rate": 0.62,
-      "brier_score": 0.211,
-      "ece": 0.099,
-      "baseline_accuracy": 0.51
-    },
-    {
-      "symbol": "BOP",
-      "sample_size": 8,
-      "hit_rate": null,
-      "brier_score": null,
-      "ece": null,
-      "baseline_accuracy": 0.51
-    },
-    {
-      "symbol": "KAPCO",
-      "sample_size": 31,
-      "hit_rate": 0.65,
-      "brier_score": 0.284,
-      "ece": 0.057,
-      "baseline_accuracy": 0.51
-    },
-    {
-      "symbol": "DGKC",
-      "sample_size": 59,
-      "hit_rate": 0.59,
-      "brier_score": 0.28,
-      "ece": 0.097,
-      "baseline_accuracy": 0.51
-    },
-    {
-      "symbol": "SNGP",
-      "sample_size": 35,
-      "hit_rate": 0.59,
-      "brier_score": 0.278,
-      "ece": 0.093,
-      "baseline_accuracy": 0.51
+      "symbol": "POL",
+      "sample_size": 205,
+      "hit_rate": 0.5073,
+      "brier_score": 0.2542,
+      "ece": 0.05288,
+      "baseline_accuracy": 0.5157
     },
     {
       "symbol": "PPL",
-      "sample_size": 57,
-      "hit_rate": 0.6,
-      "brier_score": 0.284,
-      "ece": 0.118,
-      "baseline_accuracy": 0.51
+      "sample_size": 209,
+      "hit_rate": 0.5263,
+      "brier_score": 0.2527,
+      "ece": 0.02661,
+      "baseline_accuracy": 0.5157
+    },
+    {
+      "symbol": "PSO",
+      "sample_size": 270,
+      "hit_rate": 0.5,
+      "brier_score": 0.2552,
+      "ece": 0.06348,
+      "baseline_accuracy": 0.5157
+    },
+    {
+      "symbol": "SYS",
+      "sample_size": 229,
+      "hit_rate": 0.5109,
+      "brier_score": 0.2532,
+      "ece": 0.04778,
+      "baseline_accuracy": 0.5157
+    },
+    {
+      "symbol": "UBL",
+      "sample_size": 256,
+      "hit_rate": 0.5234,
+      "brier_score": 0.2532,
+      "ece": 0.04959,
+      "baseline_accuracy": 0.5157
     }
   ]
 }
