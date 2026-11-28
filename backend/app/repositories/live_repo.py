@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import os
 import sqlite3
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Optional
 
@@ -18,6 +19,13 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DB_PATH = Path(REPO_ROOT / "data" / "psx_signal_lab.db")
 
 _DIR_TO_DIR = {"likely_up": "UP", "likely_down": "DOWN", "no_clear_direction": "FLAT"}
+
+
+def _iso(value: Any) -> Any:
+    """psycopg2 returns date/datetime objects; the API contract wants ISO strings."""
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    return value
 
 
 class _HybridRow(dict):
@@ -45,8 +53,9 @@ class _PgCursorWrapper:
 
     def fetchone(self) -> Optional[_HybridRow]:
         row = self._cursor.fetchone()
+        wrapped = self._wrap(row)
         self._cursor.close()
-        return self._wrap(row)
+        return wrapped
 
     def fetchall(self) -> list[_HybridRow]:
         rows = self._cursor.fetchall()
@@ -193,7 +202,7 @@ def get_stocks() -> Optional[list[dict[str, Any]]]:
                 "symbol": r["symbol"],
                 "name": r["company_name"],
                 "sector": r["sector"] or "",
-                "data_as_of": r["max_date"] or overall or "",
+                "data_as_of": _iso(r["max_date"] or overall or ""),
             }
             for r in rows
         ]
@@ -208,7 +217,7 @@ def get_data_as_of() -> Optional[str]:
         return None
     try:
         row = conn.execute("SELECT MAX(trade_date) FROM daily_ohlcv").fetchone()
-        return row[0] if row and row[0] else None
+        return _iso(row[0]) if row and row[0] else None
     except Exception:
         return None
     finally:
@@ -222,7 +231,7 @@ def get_signal_data_as_of() -> Optional[str]:
         return None
     try:
         run = _active_run(conn)
-        return run["data_as_of"] if run else None
+        return _iso(run["data_as_of"]) if run else None
     except Exception:
         return None
     finally:
@@ -258,7 +267,7 @@ def get_prices(symbol: str) -> Optional[list[dict[str, Any]]]:
                 sma50 = round(sum(closes[-50:]) / 50.0, 4)
             candles.append(
                 {
-                    "date": r["date"],
+                    "date": _iso(r["date"]),
                     "open": float(r["open"]),
                     "high": float(r["high"]),
                     "low": float(r["low"]),
@@ -316,7 +325,7 @@ def get_current_signals() -> Optional[list[dict[str, Any]]]:
         return [
             {
                 "symbol": r["symbol"],
-                "signal_date": r["signal_date"],
+                "signal_date": _iso(r["signal_date"]),
                 "direction": _DIR_TO_DIR.get(r["direction"], "FLAT"),
                 "probability_up": float(r["probability_up"]),
                 "model_version": r["model_version"],
@@ -334,7 +343,7 @@ def get_historical_signals() -> Optional[list[dict[str, Any]]]:
     if conn is None:
         return None
     try:
-        cutoff = run["train_end"]
+        cutoff = _iso(run["train_end"])
         out = []
         for r in rows:
             if r["fold_id"] == "live_latest":
@@ -346,7 +355,7 @@ def get_historical_signals() -> Optional[list[dict[str, Any]]]:
             out.append(
                 {
                     "symbol": r["symbol"],
-                    "signal_date": r["signal_date"],
+                    "signal_date": _iso(r["signal_date"]),
                     "direction": _DIR_TO_DIR.get(r["direction"], "FLAT"),
                     "probability_up": float(r["probability_up"]),
                     "outcome": outcome,
